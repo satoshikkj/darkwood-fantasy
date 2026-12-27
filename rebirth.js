@@ -1,7 +1,7 @@
 // DARKWOOD FANTASY — REBIRTH (V11–V17)
 // Game state, deterministic world, story, combat, survival and persistent progression.
 "use strict";
-const VERSION = 25, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
+const VERSION = 35, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
 const initialPlayer = {...player};
 const points = [
   {id:"shelter", name:"Clareira do Despertar", x:1800,y:1350, radius:210, subtitle:"O último refúgio seguro."},
@@ -316,10 +316,10 @@ function bindRebirthUI(){
  for(const [id,key]of [["musicEnabled","music"],["effectsEnabled","effects"],["volumeControl","volume"],["qualityControl","quality"],["shakeEnabled","shake"]])$(id).addEventListener("input",e=>{settings[key]=e.target.type==="checkbox"?e.target.checked:key==="volume"?Number(e.target.value):e.target.value;setStore(SETTINGS_KEY,settings);syncMusic()});
  window.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
-  if(k==="escape"){e.preventDefault();if(e.repeat)return;if(opened("settingsPanel"))closeSettings();else if(opened("inventoryPanel"))toggleInventory();else if(opened("mapPanel"))closeModal("mapPanel");else if(opened("journalPanel"))closeModal("journalPanel");else if(opened("buildPanel"))closeModal("buildPanel");else if(opened("dialoguePanel"))closeDialogue();else if(opened("classSelection"))closeModal("classSelection");else if(typeof closeChroniclesModal==="function"&&closeChroniclesModal()){}else togglePause();return}
+  if(k==="escape"){e.preventDefault();if(e.repeat)return;if(opened("settingsPanel"))closeSettings();else if(opened("inventoryPanel"))toggleInventory();else if(opened("mapPanel"))closeModal("mapPanel");else if(opened("journalPanel"))closeModal("journalPanel");else if(opened("buildPanel"))closeModal("buildPanel");else if(opened("dialoguePanel"))closeDialogue();else if(opened("classSelection"))closeModal("classSelection");else if(typeof closeFinalModal==="function"&&closeFinalModal()){}else if(typeof closeChroniclesModal==="function"&&closeChroniclesModal()){}else togglePause();return}
   if(k==="i"||k==="b"){if(!e.repeat&&(activePlay()||inventoryOpen))toggleInventory();return}
   if(!activePlay())return;keysDown.add(k);if(e.repeat)return;
-  const actions={n:()=>typeof openCodex==="function"&&openCodex(),r:()=>typeof guard==="function"&&guard(),e:interact," ":attack,j:attack,k:dodge,q:useSpecialAbility,m:mapOpen,l:openJournal,c:openBuild,t:drink,p:usePotion,f:eatFood};
+  const actions={g:()=>typeof openAdventure==="function"&&openAdventure(),h:()=>typeof toggleMount==="function"&&toggleMount(),n:()=>typeof openCodex==="function"&&openCodex(),r:()=>typeof guard==="function"&&guard(),e:interact," ":attack,j:attack,k:dodge,q:useSpecialAbility,m:mapOpen,l:openJournal,c:openBuild,t:drink,p:usePotion,f:eatFood};
   if(actions[k])actions[k]();
  },{passive:false});
  // Releasing run outside its button must not leave sprint stuck.

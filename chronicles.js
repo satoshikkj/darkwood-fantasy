@@ -355,4 +355,4 @@ restore=function(data){
  for(const e of enemies)if(state.defeated.includes(e.type)){e.dead=true;e.hp=0}
  return true
 };
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// V35 starts after the Final Edition content and art modules load.

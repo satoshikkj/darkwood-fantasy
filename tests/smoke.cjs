@@ -21,25 +21,26 @@ const get=id=>nodes.get(id)||created.find(e=>e.id===id)||null;
 const select=s=>{if(!generic.has(s))generic.set(s,new Element(s));return generic.get(s)}
 const doc={getElementById:get,querySelector:select,querySelectorAll:s=>s.includes('craft')?[...nodes.values()].filter(e=>e.dataset.recipe):[],createElement:tag=>{const el=new Element('',tag);created.push(el);return el},addEventListener(){},readyState:'complete',hidden:false,documentElement:{clientWidth:412,clientHeight:850}};
 const ctx={console:{log:console.log,error:(...a)=>errors.push(a.join(' '))},Math,Date,performance:{now:()=>1000},document:doc,devicePixelRatio:1,innerWidth:412,innerHeight:850,requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},setTimeout(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>true};
-ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx);
 const atlas=await loadImage('assets/forest-atlas.webp');ctx.atlas=atlas;run('prepareForestAtlas(atlas)');assert.equal(run('atlasTrees.filter(Boolean).length'),4);
+for(const [n,path,alpha,dims] of [['terrain','terrain-atlas',false,[48,48]],['buildings','building-atlas',true,[86,88]],['figures','figure-atlas',true,[46,52]],['hero','hero-atlas',true,[38,48]]]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeFinalAtlas('+JSON.stringify(n)+',tmpAtlas,'+alpha+','+JSON.stringify(dims)+')');assert.equal(run('finalAtlas.'+n+'.filter(Boolean).length'),4)}
 const skipScene=()=>{if(!get('cinematicPanel').hidden)get('cinematicSkip').click()};
 assert.equal(run('titleActive'),true);
-get('newGameButton').click();assert.equal(get('characterPanel').hidden,false);get('heroName').value='Aren';get('heroOrigin').value='hunter';get('beginJourney').click();get('cinematicSkip').click();assert.equal(run('titleActive'),false);assert.equal(run('state.hero'),'Aren');
-run('teleport(npcs[0].x-30,npcs[0].y);interact()');assert.equal(get('dialoguePanel').hidden,false);
+get('newGameButton').click();assert.equal(get('characterPanel').hidden,false);get('heroName').value='Aren';get('heroOrigin').value='hunter';get('beginJourney').click();get('cinematicSkip').click();get('tutorialStart').click();assert.equal(run('titleActive'),false);assert.equal(run('state.hero'),'Aren');
+run('teleport(npcs[0].x,npcs[0].y);interact()');assert.equal(get('dialoguePanel').hidden,false);
 get('dialogueChoices').children[0].click();get('chooseWarrior').click();assert.equal(run('player.classId'),'warrior');
 run("for(const it of woods.filter(i=>!i.collected).slice(0,5))gather(it,'wood');for(const it of stones.filter(i=>!i.collected).slice(0,3))gather(it,'stone')");
 assert.equal(run('state.quest'),2);
 get('inventoryButton').click();get('craftCampfire').click();assert.equal(run('craftedItems.campfire'),1);get('closeInventory').click();
 run('teleport(1800,1396);player.dirX=0;player.dirY=1;openBuild();build("campfire")');assert.equal(run('state.quest'),3);
-run('teleport(npcs[2].x+25,npcs[2].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),4);
+run('teleport(npcs[2].x,npcs[2].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),4);
 run('teleport(2570,740);interact()');assert.equal(run('state.quest'),5);
 run('teleport(3020,2110);interact()');assert.equal(run('state.insideCave'),true);
 run('damageEnemy(enemies.find(e=>e.type==="boss"),9999)');assert.equal(run('state.quest'),6);
 run('teleport(3280,530);interact()');assert.equal(run('state.insideCave'),false);
-run('teleport(npcs[0].x-25,npcs[0].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),7);skipScene();
-run("teleport(npcs[2].x+25,npcs[2].y);interact()");get("dialogueChoices").children[0].click();assert.equal(run("state.quest"),8);
+run('teleport(npcs[0].x,npcs[0].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),7);skipScene();
+run("teleport(npcs[2].x,npcs[2].y);interact()");get("dialogueChoices").children[0].click();assert.equal(run("state.quest"),8);
 run("teleport(3910,1430);interact()");assert.equal(run("state.quest"),9);skipScene();
 run("damageEnemy(enemies.find(e=>e.type==='sentinel'),9999)");assert.equal(run("state.quest"),10);
 run("teleport(4180,720);interact()");get("dialogueChoices").children[0].click();assert.equal(run("state.quest"),11);skipScene();
@@ -63,8 +64,23 @@ run('saveGame(true);saveSlot=2');assert.equal(run('safeJSON(activeSaveKey())'),n
 run("openCodex();codexTab='relics';renderCodex();closeModal('codexPanel')");
 const legacy=JSON.parse(run('JSON.stringify(safeJSON(SAVE_KEY))')); for(const k of ['hero','origin','cloak','faction','reputation','choices','runes','defeated','bestiary','relics','equipped','achievements','chapterSeen','dungeon','travelled','sideQuests'])delete legacy.state[k];legacy.state.quest=7;legacy.state.talents={force:0,heart:0,agility:0};ctx.legacy=legacy;assert.equal(run('restore(legacy)'),true);assert.equal(run('state.quest'),7);assert.equal(run('state.hero'),'Viajante');assert.equal(run('state.talents.discipline'),0);
 run('loadGame();renderGame()');
+// V35 expansion — exercise physical entry, room walls, companion, armory, fishing and save migration.
+run('state.gold=500;state.herbs=5;resources.strange=12;teleport(rooms.inn.entrance.x,rooms.inn.entrance.y);interact()');assert.equal(run('state.instance'),'inn');
+assert.equal(run('worldBlocked(rooms.inn.x+8,rooms.inn.y+8)'),true);run('renderGame();drawMinimap();mapOpen();closeModal("mapPanel")');
+run('talkInterior(interiorNPCs[0])');get('dialogueChoices').children[1].click();assert.equal(run('state.mountOwned'),true);
+run('leaveInstance();toggleMount()');assert.equal(run('state.mounted'),true);run('toggleMount()');
+run('openFishing();castFishing();finishFishing(.73)');assert.equal(run('state.fish'),1);run('castFishing();finishFishing(.1)');assert.equal(run('state.fish'),1);get('fishClose').click();
+run('enterInstance("forge");buyGear("woodBow");closeDialogue();equipGear("woodBow")');assert.equal(run('state.gear.weapon'),'woodBow');run('enchantGear("ember");renderArmory()');assert.equal(run('state.enchantments.woodBow'),'ember');
+run('player.stamina=100;player.attackCooldown=0;attack()');assert.equal(run('projectiles.length>0'),true);run('leaveInstance();projectiles.length=0');
+run('relationship("lia").trust=30;recruitLia();commandCompanion("defend")');assert.equal(run('state.companion.mode'),'defend');
+run('enterInstance("vault");drawMinimap();renderGame()');assert.equal(run('state.instance'),'vault');assert.equal(run('worldBlocked(vaultGate.x,vaultGate.y)'),true);
+run('solveRune("moon");solveRune("sun");solveRune("root");solveRune("moon")');assert.equal(run('state.vault.opened'),true);assert.equal(run('worldBlocked(vaultGate.x,vaultGate.y)'),false);
+run('teleport(vaultBossPos.x-60,vaultBossPos.y);for(let i=0;i<30;i++)updateGame(.016);renderGame()');assert.equal(run('canSeeEnemy(enemies.find(e=>e.type==="vaultKeeper"))'),true);
+run('damageEnemy(enemies.find(e=>e.type==="vaultKeeper"),9999);claimVault()');assert.equal(run('state.vault.claimed'),true);assert.equal(run('gearOwned("rootfang")'),true);
+run('saveGame(true);titleScreen();loadGame();renderGame()');assert.equal(run('state.instance'),'vault');assert.equal(run('state.vault.opened'),true);assert.equal(run('state.companion.id'),'lia');assert.equal(run('state.gear.weapon'),'woodBow');
+run('leaveInstance();openAdventure();closeModal("adventurePanel");renderGame()');
 console.log('Errors:',errors);assert.equal(errors.length,0);
 if(process.env.DARKWOOD_SCREENSHOT)fs.writeFileSync(process.env.DARKWOOD_SCREENSHOT,get('gameCanvas').native.toBuffer('image/png'));
-console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration and 180 frames.');
+console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load.');
 
 })().catch(err=>{console.error(err);process.exit(1)});

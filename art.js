@@ -28,7 +28,7 @@ function drawGround(){
  const sx=Math.floor(camera.x/t)*t,sy=Math.floor(camera.y/t)*t;ctx.fillStyle="#203027";ctx.fillRect(0,0,w,h);
  for(let y=sy;y<camera.y+h+t;y+=t)for(let x=sx;x<camera.x+w+t;x+=t){let b=state.insideCave?"cave":biomeAt(x+32,y+32),v=Math.floor(hash(x/64,y/64,5)*12);ctx.drawImage(tileArt(b,v),Math.round(x-camera.x),Math.round(y-camera.y),64,64)}
  if(!state.insideCave){
-  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";for(const r of routes){ctx.beginPath();ctx.moveTo(r[0]-camera.x,r[1]-camera.y);ctx.lineTo(r[2]-camera.x,r[3]-camera.y);ctx.lineWidth=52;ctx.strokeStyle="#4e4b37";ctx.stroke();ctx.lineWidth=42;ctx.strokeStyle="#635a40";ctx.stroke();ctx.lineWidth=2;ctx.setLineDash([4,20]);ctx.strokeStyle="#75684a";ctx.stroke();ctx.setLineDash([])}
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";for(const r of routes){ctx.beginPath();ctx.moveTo(r[0]-camera.x,r[1]-camera.y);ctx.lineTo(r[2]-camera.x,r[3]-camera.y);ctx.lineWidth=52;ctx.strokeStyle="#4e4b37";ctx.stroke();ctx.lineWidth=42;ctx.strokeStyle=typeof pathPattern==="function"?pathPattern(ctx):"#635a40";ctx.stroke();ctx.lineWidth=2;ctx.setLineDash([4,20]);ctx.strokeStyle="#75684a";ctx.stroke();ctx.setLineDash([])}
   const y0=Math.max(0,Math.floor(camera.y/8)*8),y1=Math.min(world.height,camera.y+h+15);ctx.beginPath();for(let y=y0;y<=y1;y+=8){let x=riverX(y)-camera.x;if(y===y0)ctx.moveTo(x,y-camera.y);else ctx.lineTo(x,y-camera.y)}ctx.strokeStyle="#1b332e";ctx.lineWidth=106;ctx.stroke();ctx.strokeStyle="#345b5c";ctx.lineWidth=88;ctx.stroke();ctx.strokeStyle="#416f70";ctx.lineWidth=72;ctx.stroke();
   const time=performance.now()*.001;for(let y=Math.floor(camera.y/18)*18;y<camera.y+h;y+=18){let x=riverX(y)+Math.sin(y*.07+time)*18;rect(ctx,"#6d9291",x-camera.x-12,y-camera.y,12+Math.sin(y*.19)*5,2)}
   for(const by of [1060,1810])if(onScreen(riverX(by),by,140)){let x=riverX(by)-camera.x,y=by-camera.y;rect(ctx,"#2d3028",x-69,y-32,138,74);for(let i=0;i<21;i++){rect(ctx,i%2?"#8d7450":"#796044",x-66+i*6.3,y-26,5,60);rect(ctx,"#a28a61",x-66+i*6.3,y-26,5,2)}rect(ctx,"#392f25",x-72,y-32,144,5);rect(ctx,"#392f25",x-72,y+33,144,5)}
@@ -110,9 +110,9 @@ function renderWorldArt(){
   for(const t of trees)add(t.x,t.y,()=>drawPixel(treeSprite(t.variant||0,biomeAt(t.x,t.y)),t.x-camera.x,t.y-camera.y,t.radius/20));
   for(const r of rocks)add(r.x,r.y,()=>drawPixel(rockSprite(r.variant||0,biomeAt(r.x,r.y)),r.x-camera.x,r.y-camera.y,r.radius/10));
   for(const [a,k]of [[woods,"wood"],[stones,"stone"],[mushrooms,"mushroom"]])for(const item of a){if(item.collected)continue;add(item.x,item.y,()=>{drawPixel(resourceSprite(k==="mushroom"&&item.strange?"strange":k),item.x-camera.x,item.y-camera.y,1.5);if(k==="mushroom"&&item.strange){ctx.globalAlpha=.45+.2*Math.sin(performance.now()*.004);rect(ctx,"#ce9de8",item.x-camera.x+9,item.y-camera.y-17,2,2);ctx.globalAlpha=1}})}
-  for(const [x,y,v]of [[1800,1340,0],[835,800,1],[980,800,0],[912,745,1]])add(x,y,()=>drawPixel(houseSprite(v),x-camera.x,y-camera.y,1.8));
+  for(const [x,y,v]of [[1800,1340,0],[835,800,1],[980,800,2],[912,745,1]])add(x,y,()=>drawPixel(houseSprite(v),x-camera.x,y-camera.y,1.8));
   for(const [x,y,type]of [[2570,700,"ruin"],[3020,2060,"cave"]])add(x,y,()=>drawPixel(landmarkSprite(type),x-camera.x,y-camera.y,2));
-  for(const n of npcs)add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-84,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-94,4,4)});
+  for(const n of npcs)if(!(n.id==="lia"&&state?.companion))add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-84,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-94,4,4)});
   for(const b of state.structures)add(b.x,b.y,()=>drawStructure(b));
   if(typeof drawChronicleProps==="function")drawChronicleProps(add);
  }else{add(3280,530,()=>drawPixel(landmarkSprite("portal"),3280-camera.x,530-camera.y,1.6));for(let i=0;i<10;i++){let a=i*Math.PI*.2,x=3280+Math.cos(a)*205,y=350+Math.sin(a)*205;add(x,y,()=>drawPixel(rockSprite(i%3,"cave"),x-camera.x,y-camera.y,2.4))}}
