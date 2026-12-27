@@ -236,5 +236,12 @@ Object.assign(defaultSettings,{aimAssist:true,footsteps:true,motionReduced:false
 const oldSettings35=openSettings;
 openSettings=function(){oldSettings35();for(const [id,k] of [["aimAssist45","aimAssist"],["footsteps45","footsteps"],["motion45","motionReduced"],["text45","largeText"]])$(id).checked=settings[k]};
 function applyQuality45(){const root=$("game");root.classList.toggle("motion-reduced",settings.motionReduced);root.classList.toggle("large-text",settings.largeText);root.classList.toggle("low-quality",settings.quality==="low")}
+function syncHudLayout45(){
+ const root=$("game");if(!root?.style?.setProperty)return;
+ const left=document.querySelector(".status-card.top-left"),right=document.querySelector(".status-card.top-right"),quest=$("questBox");
+ const rr=root.getBoundingClientRect();
+ if(left&&right&&quest){root.style.setProperty("--hero-end45",Math.ceil(left.getBoundingClientRect().bottom-rr.top)+"px");root.style.setProperty("--world-end45",Math.ceil(right.getBoundingClientRect().bottom-rr.top)+"px");root.style.setProperty("--quest-clear45",Math.ceil(rr.bottom-quest.getBoundingClientRect().top)+"px")}
+}
+function observeHud45(){if(typeof ResizeObserver==="undefined")return;const observer=new ResizeObserver(syncHudLayout45);for(const e of [document.querySelector(".status-card.top-left"),document.querySelector(".status-card.top-right"),$("questBox"),$("game")])if(e)observer.observe(e);syncHudLayout45()}
 const bind35=bindRebirthUI;
-bindRebirthUI=function(){bind35();for(const [id,k] of [["aimAssist45","aimAssist"],["footsteps45","footsteps"],["motion45","motionReduced"],["text45","largeText"]])$(id).addEventListener("input",e=>{settings[k]=e.target.checked;setStore(SETTINGS_KEY,settings);applyQuality45()});$("qualityControl").addEventListener("input",applyQuality45);applyQuality45()};
+bindRebirthUI=function(){bind35();for(const [id,k] of [["aimAssist45","aimAssist"],["footsteps45","footsteps"],["motion45","motionReduced"],["text45","largeText"]])$(id).addEventListener("input",e=>{settings[k]=e.target.checked;setStore(SETTINGS_KEY,settings);applyQuality45()});$("qualityControl").addEventListener("input",applyQuality45);applyQuality45();observeHud45()};

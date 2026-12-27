@@ -1694,3 +1694,27 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media(max-width:390px){.resolve-hud{top:152px}.boss-hud{top:191px}.companion-hud,.minimap-shell{top:185px}.action-controls{width:calc(100% - 108px)}.action-button small{font-size:7px}}
 @media(orientation:landscape) and (max-height:500px){.resolve-hud{top:122px;width:120px;left:8px}.companion-hud{top:153px}.boss-hud{top:78px}.minimap-shell{top:136px}.joystick{width:84px;height:84px}}
 @media(max-width:800px){#game:has(#bossHud:not([hidden])) #companionHud{display:none}}
+
+/* V45.1 — collision-free HUD stacking, including long objectives and responsive panels. */
+.resolve-hud{top:calc(var(--hero-end45,200px) + 8px)}
+.companion-hud{top:calc(var(--hero-end45,200px) + 48px)}
+.minimap-shell{top:calc(var(--world-end45,207px) + 9px)}
+.interaction-hint{bottom:calc(var(--quest-clear45,150px) + 8px);max-width:min(480px,92vw)}
+@media(max-width:800px) and (orientation:portrait){
+ .quest-card{bottom:119px}
+ .interaction-hint{bottom:calc(var(--quest-clear45,204px) + 7px)}
+ .location-ribbon{bottom:calc(var(--quest-clear45,204px) + 46px)}
+ .resolve-hud{top:calc(var(--hero-end45,150px) + 6px)}
+ .companion-hud{top:calc(var(--hero-end45,150px) + 38px)}
+ .minimap-shell{top:calc(var(--world-end45,160px) + 7px)}
+ .notification{top:calc(max(var(--world-end45,160px),var(--hero-end45,150px)) + 50px);max-width:68vw}
+ .boss-hud{top:calc(max(var(--world-end45,160px),var(--hero-end45,150px)) + 45px)}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .quest-card{left:44%;max-width:33vw;bottom:8px}
+ .interaction-hint{left:44%;bottom:calc(var(--quest-clear45,90px) + 6px);max-width:34vw;font-size:10px}
+ .minimap-shell{top:calc(var(--world-end45,120px) + 6px)}
+ .resolve-hud{top:calc(var(--hero-end45,120px) + 6px)}
+ .companion-hud{top:calc(var(--hero-end45,120px) + 36px)}
+ .boss-hud{top:57px}
+}
