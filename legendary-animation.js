@@ -217,4 +217,4 @@ drawHeroPreview=function(c,cloak){
  if(!c||!animationAtlas51.turn[0])return preview50Legend(c,cloak);
  const g=c.getContext("2d"),q=dressedFrame51("traveler",cloak,null,0,"idle",0,"sword");g.imageSmoothingEnabled=false;g.fillStyle="#162218";g.fillRect(0,0,c.width,c.height);const s=Math.min(c.width/72,c.height/64)*.96;g.drawImage(q.sp,Math.round((c.width-q.sp.width*s)/2),Math.round((c.height-q.sp.height*s)/2),q.sp.width*s,q.sp.height*s)
 };
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// V52 initializes after the world presentation layer.

@@ -1,4 +1,4 @@
-# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V51 — Legendary Edition
+# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V52 — Legendary Edition
 
 RPG 2D original de fantasia sombria, exploração, combate e sobrevivência. O jogo é um site estático, sem login obrigatório, engine externa ou servidor pago.
 
@@ -127,3 +127,13 @@ Termine a campanha, encontre duas memórias e fale com Lia. Rastreie o Observat�
 - Cache de sprites limitado a 192 variantes e fallback para o atlas V35. Nenhuma alteração no formato de save, nas regras de dano ou nos tempos de recarga.
 - Testes automatizados: leitura de todos os 16 sprites, oito direções, seleção de poses, expressões de Lia, cache, armas, renderização e regressão da V17–V50. A animação combina poses-chave e movimento procedural; não é uma biblioteca inteiramente desenhada quadro a quadro para todas as direções, NPCs e classes.
 - Próximas etapas: V52 atmosfera e cenários; V53 NPCs; V54 combate; V55 narrativa; V56 mundo; V57 áudio; V58 rejogabilidade; V59 interface; V60 estabilidade e testes em dispositivos.
+
+
+## V52 — Legendary Edition: atmosfera e cenários
+- 22 imagens originais em três atlas WebP: oito texturas de terreno, seis marcos da campanha e oito objetos de cenário.
+- Biomas com paletas e iluminação próprias, caminhos, margens e transições de terreno; água animada com ondulações, reflexos estilizados e pontes visuais nos cruzamentos existentes.
+- Sombras orientadas pela hora do dia, vento na vegetação, névoa em camadas, partículas, iluminação quente, chuva e tempestades com iluminação suave. A distribuição climática varia por região.
+- Interiores com pisos, mobília e arquitetura distintos, preservando as colisões e entradas existentes. A campanha e suas mecânicas permanecem intactas.
+- Qualidade baixa e movimento reduzido permanecem disponíveis; caches de terrenos (420) e objetos (96) são limitados. Nenhuma alteração no formato de salvamento.
+- Validação: regressão automatizada com Canvas real e DOM simulado, carregamento dos 22 elementos de arte, renderização regional/interior, chuva e movimento reduzido. O roteiro Playwright foi atualizado, mas requer Chromium funcional; testes manuais em celulares físicos ainda são necessários.
+- Próxima etapa: V53 — personagens e NPCs.

@@ -106,8 +106,8 @@ function renderWorldArt(){
  drawGround();
  const list=[];
  const add=(x,y,fn)=>{if(onScreen(x,y,150))list.push({y,fn})};
- if(!state.insideCave){
-  for(const t of trees)add(t.x,t.y,()=>drawPixel(treeSprite(t.variant||0,biomeAt(t.x,t.y)),t.x-camera.x,t.y-camera.y,t.radius/20));
+ if(state.dungeon==="crypt"){if(typeof drawChronicleProps==="function")drawChronicleProps(add)}else if(!state.insideCave){
+  for(const t of trees)add(t.x,t.y,()=>typeof drawTree52==="function"?drawTree52(t):drawPixel(treeSprite(t.variant||0,biomeAt(t.x,t.y)),t.x-camera.x,t.y-camera.y,t.radius/20));
   for(const r of rocks)add(r.x,r.y,()=>drawPixel(rockSprite(r.variant||0,biomeAt(r.x,r.y)),r.x-camera.x,r.y-camera.y,r.radius/10));
   for(const [a,k]of [[woods,"wood"],[stones,"stone"],[mushrooms,"mushroom"]])for(const item of a){if(item.collected)continue;add(item.x,item.y,()=>{drawPixel(resourceSprite(k==="mushroom"&&item.strange?"strange":k),item.x-camera.x,item.y-camera.y,1.5);if(k==="mushroom"&&item.strange){ctx.globalAlpha=.45+.2*Math.sin(performance.now()*.004);rect(ctx,"#ce9de8",item.x-camera.x+9,item.y-camera.y-17,2,2);ctx.globalAlpha=1}})}
   for(const [x,y,v]of [[1800,1340,0],[835,800,1],[980,800,2],[912,745,1]])add(x,y,()=>drawPixel(houseSprite(v),x-camera.x,y-camera.y,1.8));
@@ -125,7 +125,7 @@ function renderWorldArt(){
  if(state.insideCave){ctx.fillStyle="#33274335";ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);drawAtmosphericLighting()}else drawEnvironmentEffects();
  for(const t of floatingText){ctx.globalAlpha=Math.max(0,1-t.t/.7);drawText(t.text,t.x-camera.x,t.y-camera.y,15,t.color,"center");ctx.globalAlpha=1}
  // Night-time glow around the player; no full-screen expensive post processing on low mode.
- if(!state.insideCave&&getDaylightIntensity()<.5&&settings.quality!=="low"){ctx.save();let x=player.x-camera.x,y=player.y-camera.y;const g=ctx.createRadialGradient(x,y,10,x,y,150);g.addColorStop(0,"#c9ac6c20");g.addColorStop(1,"#c9ac6c00");ctx.fillStyle=g;ctx.fillRect(x-150,y-150,300,300);ctx.restore()}
+ if(typeof surfaceLights52!=="function"&&!state.insideCave&&getDaylightIntensity()<.5&&settings.quality!=="low"){ctx.save();let x=player.x-camera.x,y=player.y-camera.y;const g=ctx.createRadialGradient(x,y,10,x,y,150);g.addColorStop(0,"#c9ac6c20");g.addColorStop(1,"#c9ac6c00");ctx.fillStyle=g;ctx.fillRect(x-150,y-150,300,300);ctx.restore()}
 }
 renderWorld=renderWorldArt;
 function drawTitleArt(){

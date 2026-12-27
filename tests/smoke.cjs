@@ -21,7 +21,7 @@ const get=id=>nodes.get(id)||created.find(e=>e.id===id)||null;
 const select=s=>{if(!generic.has(s))generic.set(s,new Element(s));return generic.get(s)}
 const doc={getElementById:get,querySelector:select,querySelectorAll:s=>s.includes('craft')?[...nodes.values()].filter(e=>e.dataset.recipe):[],createElement:tag=>{const el=new Element('',tag);created.push(el);return el},addEventListener(){},readyState:'complete',hidden:false,documentElement:{clientWidth:412,clientHeight:850}};
 const ctx={console:{log:console.log,error:(...a)=>errors.push(a.join(' '))},Math,Date,performance:{now:()=>1000},document:doc,devicePixelRatio:1,innerWidth:412,innerHeight:850,requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},setTimeout(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>true};
-ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js','masterpiece.js','masterpiece-art.js','legendary-animation.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js','masterpiece.js','masterpiece-art.js','legendary-animation.js','legendary-world.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx);
 const atlas=await loadImage('assets/forest-atlas.webp');ctx.atlas=atlas;run('prepareForestAtlas(atlas)');assert.equal(run('atlasTrees.filter(Boolean).length'),4);
 for(const [n,path,alpha,dims] of [['terrain','terrain-atlas',false,[48,48]],['buildings','building-atlas',true,[86,88]],['figures','figure-atlas',true,[46,52]],['hero','hero-atlas',true,[38,48]]]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeFinalAtlas('+JSON.stringify(n)+',tmpAtlas,'+alpha+','+JSON.stringify(dims)+')');assert.equal(run('finalAtlas.'+n+'.filter(Boolean).length'),4)}
@@ -30,6 +30,7 @@ for(const n of ['npcs','props']){ctx.tmpAtlas=await loadImage('assets/masterpiec
 for(const n of ['turn','action']){ctx.tmpAtlas=await loadImage('assets/legendary-'+n+'.webp');run('decodeAnimationAtlas51('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('animationAtlas51.'+n+'.filter(Boolean).length'),8)}
 const liaArt=await loadImage('assets/legendary-lia.webp');assert.equal(liaArt.width,640);
 assert.equal(run('JSON.stringify([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(d=>direction51(...d)))'),'[0,1,2,3,4,5,6,7]');
+for(const [n,count] of [["terrain",8],["landmarks",6],["furniture",8]]){ctx.tmpAtlas=await loadImage('assets/legendary-'+n+'.webp');run('decodeWorld52('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('worldArt52.'+n+'.filter(Boolean).length'),count)}
 // Spatial collision index agrees with the legacy implementation at sample points.
 assert.equal(run('Array.from({length:180},(_,i)=>{const x=hash(i,3)*5200,y=hash(i,9)*4000;return isBlocked(x,y,15)===blockedOriginal45(x,y,15)}).every(Boolean)'),true);
 const skipScene=()=>{if(!get('cinematicPanel').hidden)get('cinematicSkip').click()};
@@ -127,6 +128,18 @@ run('openDialogue({id:"lia",name:"Lia"},"Obrigada por sua bondade.")');assert.eq
 run('for(const armor of [null,"ironPlate","moonArmor","kingArmor"])for(const dir of [0,1,2,3,4,5,6,7])for(const k of ["warrior","mage","rogue"])for(let f=0;f<8;f++)dressedFrame51(k,"moss",armor,dir,"walk",f,"sword");');assert.ok(run('heroFrames51.size<=192'));
 run('motion51.hurt=0;player.hurtTimer=0;player.hp=player.maxHp;for(const weapon of ["sword","dagger","axe","spear","bow","staff"]){ctx.save();heroWeapon51(ctx,weapon,0,.5,"warrior",false);ctx.restore()}renderGame()');
 console.log('PASS V51: 8 directional views, 8 action poses, expressive Lia portraits, class/gear rendering, motion states and bounded sprite cache.');
+// V52: every biome, four climates, five interiors, terrain blending, visual-only positioning.
+const sample52=[["forest",1800,1396],["swamp",720,2150],["ruin",2570,700],["village",910,830],["grave",4180,640],["fort",4780,1230],["ash",4680,3540]];
+run('settings.quality="auto";worldTime=12;weather="clear";player.invulnerable=100;');
+for(const [biome,x,y] of sample52){run('teleport('+x+','+y+');renderGame()');assert.equal(run('biomeAt('+x+','+y+')'),biome);if(process.env.DARKWOOD_REGION_SCREENSHOTS)fs.writeFileSync(process.env.DARKWOOD_REGION_SCREENSHOTS+'/'+biome+'.png',get('gameCanvas').native.toBuffer('image/png'))}
+assert.equal(run('chooseClimate52(.99,"forest")'),'storm');
+run('teleport(riverX(1500)+90,1500);worldTime=19;weather="storm";weatherTimer=100;weather52.lightning=0;settings.motionReduced=false;for(let i=0;i<30;i++)updateWeather(.016);for(let i=0;i<35;i++)updateRain(.016);renderGame()');assert.equal(run('wet52()'),true);assert.ok(run('ambientParticles.length>0&&ambientParticles.length<=120'));assert.ok(run('weather52.flash>0'));
+if(process.env.DARKWOOD_REGION_SCREENSHOTS)fs.writeFileSync(process.env.DARKWOOD_REGION_SCREENSHOTS+'/river-storm.png',get('gameCanvas').native.toBuffer('image/png'));
+run('settings.motionReduced=true;weather52.lightning=0;weather52.flash=0;updateWeather(.016);updateRain(.016);renderGame()');assert.equal(run('weather52.flash'),0);assert.equal(run('ambientParticles.length'),0);
+run('settings.motionReduced=false;settings.quality="low";renderGame();settings.quality="auto"');
+for(const id of ['inn','forge','shrine','vault','eclipse']){run('enterInstance('+JSON.stringify(id)+');renderGame()');assert.equal(run('state.instance'),id);assert.equal(run('worldBlocked(rooms.'+id+'.x+5,rooms.'+id+'.y+5)'),true);if(process.env.DARKWOOD_REGION_SCREENSHOTS)fs.writeFileSync(process.env.DARKWOOD_REGION_SCREENSHOTS+'/'+id+'.png',get('gameCanvas').native.toBuffer('image/png'));run('leaveInstance()')}
+run('state.dungeon="crypt";teleport(5020,490);renderGame();state.dungeon=null;teleport(1800,1396);weather="clear";worldTime=12;renderGame()');assert.ok(run('worldTiles52.size<=420&&worldProps52.size<=96'));
+console.log('PASS V52: 22 new assets, biome rendering, weather/rain accessibility, five furnished interiors, crypt, bounded texture cache.');
 console.log('Errors:',errors);assert.equal(errors.length,0);
 if(process.env.DARKWOOD_SCREENSHOT)fs.writeFileSync(process.env.DARKWOOD_SCREENSHOT,get('gameCanvas').native.toBuffer('image/png'));
 console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load, V45 atlas, collision index, memory decisions, encounter renewal, tracking, tactical hazards and class resolve.');

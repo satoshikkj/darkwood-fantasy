@@ -95,7 +95,7 @@ function drawChronicleProps(add){
   add(5020,535,()=>drawPixel(propsSprite("gate"),5020-camera.x,535-camera.y,1.6));
   for(let i=0;i<8;i++){let a=i*Math.PI/4,x=5020+Math.cos(a)*138,y=410+Math.sin(a)*138;add(x,y,()=>drawPixel(propsSprite("rune",i),x-camera.x,y-camera.y,1.2))}return;
  }
- for(const p of extraProps){if(p.id==="cryptExit")continue;add(p.x,p.y,()=>{drawPixel(propsSprite(p.kind,p.id==="pilgrimBanner"?1:0),p.x-camera.x,p.y-camera.y,1.8);if(p.kind==="rune"&&state.runes.includes(p.id)){ctx.save();ctx.shadowColor="#d1b1ef";ctx.shadowBlur=14;rect(ctx,"#e4c8ff",p.x-camera.x-2,p.y-camera.y-42,4,5);ctx.restore()}})}
+ for(const p of extraProps){if(p.id==="cryptExit")continue;add(p.x,p.y,()=>{if(typeof drawLandmark52!=="function"||!drawLandmark52(p))drawPixel(propsSprite(p.kind,p.id==="pilgrimBanner"?1:0),p.x-camera.x,p.y-camera.y,1.8);if(p.kind==="rune"&&state.runes.includes(p.id)){ctx.save();ctx.shadowColor="#d1b1ef";ctx.shadowBlur=14;rect(ctx,"#e4c8ff",p.x-camera.x-2,p.y-camera.y-42,4,5);ctx.restore()}})}
  for(let i=0;i<12;i++){let x=4180+(i%4-1.5)*55,y=500+Math.floor(i/4)*65;add(x,y,()=>drawPixel(propsSprite("grave",i%2),x-camera.x,y-camera.y,1.2))}
  for(const [x,y]of [[4680,1150],[4780,1100],[4890,1150],[4760,1000]])add(x,y,()=>drawPixel(houseSprite(1),x-camera.x,y-camera.y,2));
  for(let i=0;i<6;i++){let a=i*Math.PI/3,x=4530+Math.cos(a)*150,y=2240+Math.sin(a)*150;add(x,y,()=>drawPixel(propsSprite("rune",i%2),x-camera.x,y-camera.y,1.25))}
@@ -117,7 +117,7 @@ renderWorld=function(){
  if(typeof combat==="undefined")return;
  ctx.save();
  for(const h of combat.hazards){const x=h.x-camera.x,y=h.y-camera.y;ctx.strokeStyle="#de8f96";ctx.fillStyle="#c75a733c";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,h.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle="#f5c2aa";ctx.beginPath();ctx.arc(x,y,h.radius*Math.max(.04,h.remaining),0,Math.PI*2);ctx.stroke();}
- if(!settings||settings.quality!=="low"){
+ if(typeof atmosphereParticles52!=="function"&&(!settings||settings.quality!=="low")){
   const time=performance.now()*.001,w=canvas.clientWidth,h=canvas.clientHeight,night=getDaylightIntensity()<.55;
   for(let i=0;i<(night?27:15);i++){let x=(hash(i,22)*w+Math.sin(time*.25+i)*20+w)%w,y=(hash(i,39)*h+Math.cos(time*.3+i*.7)*22+h)%h;ctx.globalAlpha=.24+.19*Math.sin(time*1.4+i);rect(ctx,night?"#f3d67d":"#a3bb80",x,y,2,2)}
   ctx.globalAlpha=1;
