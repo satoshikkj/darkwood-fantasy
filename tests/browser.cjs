@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
   const context=await browser.newContext({viewport:size,deviceScaleFactor:size.width<800?2:1,hasTouch:size.width<800,isMobile:size.width<800});
   const page=await context.newPage(),errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});
   await page.goto(url,{waitUntil:'load'});await page.locator('#newGameButton').waitFor({state:'visible'});
-  await page.waitForFunction(()=>ascSprites45.bosses.filter(Boolean).length===6&&ascSprites45.creatures.filter(Boolean).length===6&&masterpieceSprites50.npcs.filter(Boolean).length===6&&masterpieceSprites50.props.filter(Boolean).length===6,{timeout:12000});
+  await page.waitForFunction(()=>ascSprites45.bosses.filter(Boolean).length===6&&ascSprites45.creatures.filter(Boolean).length===6&&masterpieceSprites50.npcs.filter(Boolean).length===6&&masterpieceSprites50.props.filter(Boolean).length===6&&animationAtlas51.turn.filter(Boolean).length===8&&animationAtlas51.action.filter(Boolean).length===8,null,{timeout:12000});
   // Real controls: create a character, close intro/tutorial, begin walking, choose class.
   await page.locator('#newGameButton').click();await page.locator('#heroName').fill('Aren');await page.locator('#beginJourney').click();await page.locator('#cinematicSkip').click();await page.locator('#tutorialStart').click();
   await page.waitForFunction(()=>!titleActive&&activePlay());
@@ -22,7 +22,7 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
   await page.keyboard.down('d');await page.waitForTimeout(250);await page.keyboard.up('d');await page.waitForTimeout(100);
   const moved=await page.evaluate(()=>distance(player,{x:1800,y:1396}));assert.ok(moved>4,'Player should move with real keyboard');
   await page.evaluate(()=>teleport(npcs[0].x,npcs[0].y));await page.locator('#interactButton').click();await page.locator('#dialogueChoices button').first().click();await page.locator('#chooseWarrior').click();
-  assert.equal(await page.evaluate(()=>player.classId),'warrior');
+  assert.equal(await page.evaluate(()=>player.classId),'warrior');await page.evaluate(()=>{openDialogue({id:'lia',name:'Lia'},'Obrigada por sua bondade.')});assert.ok(await page.locator('#npcPortrait.lia-relief').isVisible());await page.evaluate(()=>closeDialogue());
   await page.locator('#journalButton').click();await page.locator('#memoryJournal45').waitFor({state:'visible'});assert.equal(await page.locator('#memoryJournal45 .codex-card').count(),4);await page.locator('[data-close="journalPanel"]').click();
   assert.ok(await page.locator('#eclipseJournal50 .codex-card').count()>=2);await page.locator('#mapButton').click();assert.ok(await page.locator('#worldMap').isVisible());await page.locator('#closeMap').click();
   await page.evaluate(()=>{state.quest=9;state.water=8;refreshEvents45(true);teleport(memorySites[0].x,memorySites[0].y)});

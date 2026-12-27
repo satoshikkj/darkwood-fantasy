@@ -112,6 +112,7 @@ function renderInterior(){
  else if(r.ritual&&typeof eclipseFixtures50==="function")eclipseFixtures50(r,add);
  else{for(const [a,b,type]of [[3,4,"table"],[10,4,"table"],[2,2,"lantern"],[11,2,"lantern"],[4,7,"lantern"],[10,7,"lantern"]]){let p=roomPos(r,a,b);add(p.x,p.y,()=>fixture(p.x,p.y,type))}}
  for(const n of interiorNPCs.filter(n=>n.room===state.instance))add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-83,10,"#e9d0a2","center")});
+ if(typeof drawFallen51==="function")drawFallen51(add);
  for(const e of enemies)if(!e.dead&&canSeeEnemy(e))add(e.x,e.y,()=>drawCharacter(e,e.type,true));
  if(state.companion&&state.companion.hp>0){let c=state.companion;add(c.x,c.y,()=>drawCharacter(c,c.kind))}
  add(player.x,player.y,()=>drawCharacter(player,player.classId||"traveler"));

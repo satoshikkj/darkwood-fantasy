@@ -116,8 +116,9 @@ function renderWorldArt(){
   for(const b of state.structures)add(b.x,b.y,()=>drawStructure(b));
   if(typeof drawChronicleProps==="function")drawChronicleProps(add);
  }else{add(3280,530,()=>drawPixel(landmarkSprite("portal"),3280-camera.x,530-camera.y,1.6));for(let i=0;i<10;i++){let a=i*Math.PI*.2,x=3280+Math.cos(a)*205,y=350+Math.sin(a)*205;add(x,y,()=>drawPixel(rockSprite(i%3,"cave"),x-camera.x,y-camera.y,2.4))}}
+ if(typeof drawFallen51==="function")drawFallen51(add);
  for(const e of enemies)if(!e.dead&&canSeeEnemy(e))add(e.x,e.y,()=>drawCharacter(e,e.type,true));
- add(player.x,player.y,()=>{drawCharacter(player,player.classId||"traveler");if(player.attackTimer>0){let x=player.x-camera.x,y=player.y-camera.y,ang=Math.atan2(player.dirY,player.dirX);ctx.strokeStyle=player.classId==="mage"?"#c9a2ff":"#f4ddb0";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y-15,35,ang-1,ang+1);ctx.stroke()}});
+ add(player.x,player.y,()=>{drawCharacter(player,player.classId||"traveler");if(player.attackTimer>0&&typeof drawHero51!=="function"){let x=player.x-camera.x,y=player.y-camera.y,ang=Math.atan2(player.dirY,player.dirX);ctx.strokeStyle=player.classId==="mage"?"#c9a2ff":"#f4ddb0";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y-15,35,ang-1,ang+1);ctx.stroke()}});
  list.sort((a,b)=>a.y-b.y);for(const item of list)item.fn();
  for(const p of projectiles){let x=p.x-camera.x,y=p.y-camera.y;ctx.save();ctx.shadowColor="#c69ce4";ctx.shadowBlur=12;rect(ctx,"#e5c7ff",x-3,y-6,6,6);rect(ctx,"#9b6dc4",x-6,y-4,3,3);ctx.restore()}
  drawParticles();

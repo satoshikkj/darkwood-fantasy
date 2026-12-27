@@ -23,13 +23,14 @@ drawCharacter=function(ent,kind,enemy=false){
  const slot=spriteKinds45[kind],sprite=slot&&ascSprites45[slot[0]][slot[1]];
  if(!enemy||!sprite){drawChar35(ent,kind,enemy);return}
  const x=ent.x-camera.x,y=ent.y-camera.y,boss=!!bossScripts45[kind],width=boss?118:kind==="forestCreature"?82:kind==="wolf"?68:64,height=width*sprite.height/sprite.width,now=performance.now()*.001,move=ent.state==="chase"||ent.state==="wander",hit=ent.hitTimer>0,casting=ent.windup>0||(boss&&ascCombat45.boss===ent.id&&ascCombat45.castLeft>0),reduced=settings.motionReduced;
- const bob=reduced?0:move?Math.sin(now*(kind==="wolf"?15:8)+hash(ent.homeX,ent.homeY)*6)*2.6:Math.sin(now*2+hash(ent.homeX,ent.homeY)*6)*.8;
+ const motion=typeof enemyAnimation51==="function"?enemyAnimation51(ent,kind,now,move,hit,casting):null;
+ const bob=motion?motion.bob:reduced?0:move?Math.sin(now*(kind==="wolf"?15:8)+hash(ent.homeX,ent.homeY)*6)*2.6:Math.sin(now*2+hash(ent.homeX,ent.homeY)*6)*.8;
  const hover=["shade","wraith","vigil"].includes(kind)?(reduced?5:5+Math.sin(now*2.6)*3):0;
- const facing=ent.directionX<-.2?-1:1,wind=casting?Math.sin(now*9)*.035:0,tilt=reduced?0:hit?.08:casting?-.07+wind:ent.attackTimer>0?.13:move?Math.sin(now*8)*.025:0;
+ const facing=ent.directionX<-.2?-1:1,wind=casting?Math.sin(now*9)*.035:0,tilt=motion?motion.tilt:reduced?0:hit?.08:casting?-.07+wind:ent.attackTimer>0?.13:move?Math.sin(now*8)*.025:0;
  ctx.save();ctx.fillStyle="#07100ca6";ctx.beginPath();ctx.ellipse(x,y+2,width*.29,boss?13:7,0,0,Math.PI*2);ctx.fill();
  if(ent.exposed45>0){ctx.strokeStyle="#ceeda6";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,width*.33,10,0,0,Math.PI*2);ctx.stroke()}
  if(casting){ctx.lineWidth=2;ctx.strokeStyle=boss?bossScripts45[kind].color:"#efb384";ctx.fillStyle="#bc58572a";ctx.beginPath();ctx.arc(x,y,ent.attackRange,0,Math.PI*2);ctx.fill();ctx.stroke()}
- ctx.translate(Math.round(x),Math.round(y-bob-hover));ctx.scale(facing,1);ctx.rotate(tilt);ctx.imageSmoothingEnabled=false;
+ ctx.translate(Math.round(x),Math.round(y-bob-hover));ctx.scale(facing*(motion?.sx||1),motion?.sy||1);ctx.rotate(tilt);ctx.imageSmoothingEnabled=false;
  if(hit)ctx.globalAlpha=.65;ctx.drawImage(sprite,-width/2,-height+5,width,height);ctx.restore();
  const bar=boss?64:Math.min(34,width*.6),yy=y-height-hover-8;rect(ctx,"#231d1cdd",x-bar/2,yy,bar,5);rect(ctx,boss?bossScripts45[kind].color:"#b55e58",x-bar/2,yy,bar*Math.max(0,ent.hp/ent.maxHp),4);
  if(boss)drawText(bossScripts45[kind].name,x,yy-4,10,"#f1dfa9","center");

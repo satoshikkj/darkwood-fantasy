@@ -21,12 +21,15 @@ const get=id=>nodes.get(id)||created.find(e=>e.id===id)||null;
 const select=s=>{if(!generic.has(s))generic.set(s,new Element(s));return generic.get(s)}
 const doc={getElementById:get,querySelector:select,querySelectorAll:s=>s.includes('craft')?[...nodes.values()].filter(e=>e.dataset.recipe):[],createElement:tag=>{const el=new Element('',tag);created.push(el);return el},addEventListener(){},readyState:'complete',hidden:false,documentElement:{clientWidth:412,clientHeight:850}};
 const ctx={console:{log:console.log,error:(...a)=>errors.push(a.join(' '))},Math,Date,performance:{now:()=>1000},document:doc,devicePixelRatio:1,innerWidth:412,innerHeight:850,requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},setTimeout(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>true};
-ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js','masterpiece.js','masterpiece-art.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js','masterpiece.js','masterpiece-art.js','legendary-animation.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx);
 const atlas=await loadImage('assets/forest-atlas.webp');ctx.atlas=atlas;run('prepareForestAtlas(atlas)');assert.equal(run('atlasTrees.filter(Boolean).length'),4);
 for(const [n,path,alpha,dims] of [['terrain','terrain-atlas',false,[48,48]],['buildings','building-atlas',true,[86,88]],['figures','figure-atlas',true,[46,52]],['hero','hero-atlas',true,[38,48]]]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeFinalAtlas('+JSON.stringify(n)+',tmpAtlas,'+alpha+','+JSON.stringify(dims)+')');assert.equal(run('finalAtlas.'+n+'.filter(Boolean).length'),4)}
 for(const [n,path] of [['bosses','ascension-bosses'],['creatures','ascension-creatures']]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeAscAtlas45('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('ascSprites45.'+n+'.filter(Boolean).length'),6)}
 for(const n of ['npcs','props']){ctx.tmpAtlas=await loadImage('assets/masterpiece-'+n+'.webp');run('decodeAtlas50('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('masterpieceSprites50.'+n+'.filter(Boolean).length'),6)}
+for(const n of ['turn','action']){ctx.tmpAtlas=await loadImage('assets/legendary-'+n+'.webp');run('decodeAnimationAtlas51('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('animationAtlas51.'+n+'.filter(Boolean).length'),8)}
+const liaArt=await loadImage('assets/legendary-lia.webp');assert.equal(liaArt.width,640);
+assert.equal(run('JSON.stringify([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(d=>direction51(...d)))'),'[0,1,2,3,4,5,6,7]');
 // Spatial collision index agrees with the legacy implementation at sample points.
 assert.equal(run('Array.from({length:180},(_,i)=>{const x=hash(i,3)*5200,y=hash(i,9)*4000;return isBlocked(x,y,15)===blockedOriginal45(x,y,15)}).every(Boolean)'),true);
 const skipScene=()=>{if(!get('cinematicPanel').hidden)get('cinematicSkip').click()};
@@ -39,8 +42,8 @@ assert.equal(run('state.quest'),2);
 get('inventoryButton').click();get('craftCampfire').click();assert.equal(run('craftedItems.campfire'),1);get('closeInventory').click();
 run('teleport(1800,1396);player.dirX=0;player.dirY=1;openBuild();build("campfire")');assert.equal(run('state.quest'),3);
 run('teleport(npcs[2].x,npcs[2].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),4);
-run('teleport(2570,740);interact()');assert.equal(run('state.quest'),5);
-run('teleport(3020,2110);interact()');assert.equal(run('state.insideCave'),true);
+run('teleport(2570,700);interact()');assert.equal(run('state.quest'),5);
+run('teleport(3020,2060);interact()');assert.equal(run('state.insideCave'),true);
 run('damageEnemy(enemies.find(e=>e.type==="boss"),9999)');assert.equal(run('state.quest'),6);
 run('teleport(3280,530);interact()');assert.equal(run('state.insideCave'),false);
 run('teleport(npcs[0].x,npcs[0].y);interact()');get('dialogueChoices').children[0].click();assert.equal(run('state.quest'),7);skipScene();
@@ -112,6 +115,18 @@ run('enterInstance("eclipse");player.stamina=100;player.dodgeCooldown=0;player.d
 run('player.stamina=100;player.attackCooldown=.15;attack()');assert.equal(run('input50.buffer>0'),true);run('for(let i=0;i<16;i++)updateGame(.016)');assert.equal(run('master50().stats.attacks>0'),true);
 run('leaveInstance();openJournal();closeModal("journalPanel");renderGame()');
 console.log('PASS V50: 12 original sprites, secret gating, 3 challenge rounds, checkpoint reload, one-time rewards, replay, directional dodge and buffered attacks.');
+// V51: eight distinct views, six weapon types, class/armor variations, all pose states and bounded cache.
+run('resetMotion51();player.attackTimer=0;player.hurtTimer=0;player.dodgeTimer=0;combat.guard=0;input50.roll=null;motion51.legs=2;player.moving=true;movementInput.running=false');assert.equal(run('heroPose51()'),'walk');
+run('movementInput.running=true;player.stamina=100');assert.equal(run('heroPose51()'),'run');
+run('player.moving=false;motion51.legs=0;player.attackCooldown=0;player.stamina=100;attack()');assert.equal(run('heroPose51()'),'attack');
+run('renderGame();motion51.attack=0;player.attackTimer=0;combat.guard=0;combat.guardCD=0;guard()');assert.equal(run('heroPose51()'),'guard');run('renderGame()');
+run('combat.guard=0;motion51.hurt=0;player.dodgeCooldown=0;player.stamina=100;dodge()');assert.equal(run('heroPose51()'),'dodge');run('renderGame();input50.roll=null;player.dodgeTimer=0');
+run('player.invulnerable=0;player.hp=player.maxHp;damagePlayer(5)');assert.equal(run('heroPose51()'),'hurt');run('renderGame();motion51.hurt=0;player.hurtTimer=0');
+assert.equal(run('liaMood51("Obrigada por me ajudar")'),'relief');assert.equal(run('liaMood51("É muito perigoso, tenha cuidado")'),'concern');assert.equal(run('liaMood51("Sinto a despedida")'),'grief');
+run('openDialogue({id:"lia",name:"Lia"},"Obrigada por sua bondade.")');assert.equal(get('npcPortrait').classList.contains('lia-relief'),true);run('closeDialogue()');
+run('for(const armor of [null,"ironPlate","moonArmor","kingArmor"])for(const dir of [0,1,2,3,4,5,6,7])for(const k of ["warrior","mage","rogue"])for(let f=0;f<8;f++)dressedFrame51(k,"moss",armor,dir,"walk",f,"sword");');assert.ok(run('heroFrames51.size<=192'));
+run('motion51.hurt=0;player.hurtTimer=0;player.hp=player.maxHp;for(const weapon of ["sword","dagger","axe","spear","bow","staff"]){ctx.save();heroWeapon51(ctx,weapon,0,.5,"warrior",false);ctx.restore()}renderGame()');
+console.log('PASS V51: 8 directional views, 8 action poses, expressive Lia portraits, class/gear rendering, motion states and bounded sprite cache.');
 console.log('Errors:',errors);assert.equal(errors.length,0);
 if(process.env.DARKWOOD_SCREENSHOT)fs.writeFileSync(process.env.DARKWOOD_SCREENSHOT,get('gameCanvas').native.toBuffer('image/png'));
 console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load, V45 atlas, collision index, memory decisions, encounter renewal, tracking, tactical hazards and class resolve.');

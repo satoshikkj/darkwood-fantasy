@@ -1,4 +1,4 @@
-# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V50 — Masterpiece Edition
+# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V51 — Legendary Edition
 
 RPG 2D original de fantasia sombria, exploração, combate e sobrevivência. O jogo é um site estático, sem login obrigatório, engine externa ou servidor pago.
 
@@ -117,3 +117,13 @@ Termine a campanha, encontre duas memórias e fale com Lia. Rastreie o Observat�
 
 ### Validação V50
 `npm test` verifica a campanha anterior, 12 novos sprites, bloqueio da nova área antes do desbloqueio, as três ondas, checkpoint, recompensas únicas, repetição, esquiva e entrada de combate. O teste adicional Playwright demanda uma instalação funcional do Chromium; FPS e ergonomia em dispositivos físicos precisam de testes específicos.
+
+
+## V51 — Legendary Edition: animações e personagens
+- Três atlas originais (20 imagens): oito vistas direcionais do protagonista, oito poses-chave de ação e quatro expressões de Lia. O renderizador preserva as quatro cores de capa.
+- Oito direções orientadas pelo movimento real. Ciclo de caminhada/corrida por distância percorrida, poses de ataque de espada, guarda, esquiva, ferimento, conjuração, recuperação e queda; as direções restantes usam movimento procedural a partir do atlas.
+- Armas equipadas visíveis (espada, adaga, machado, lança, arco e cajado), detalhes visuais das classes e armaduras; montaria e efeitos de combate anteriores preservados.
+- Ritmos individuais dos doze tipos de criaturas, transições de ataque/ferimento e queda visual temporária, respeitando movimento reduzido.
+- Cache de sprites limitado a 192 variantes e fallback para o atlas V35. Nenhuma alteração no formato de save, nas regras de dano ou nos tempos de recarga.
+- Testes automatizados: leitura de todos os 16 sprites, oito direções, seleção de poses, expressões de Lia, cache, armas, renderização e regressão da V17–V50. A animação combina poses-chave e movimento procedural; não é uma biblioteca inteiramente desenhada quadro a quadro para todas as direções, NPCs e classes.
+- Próximas etapas: V52 atmosfera e cenários; V53 NPCs; V54 combate; V55 narrativa; V56 mundo; V57 áudio; V58 rejogabilidade; V59 interface; V60 estabilidade e testes em dispositivos.

@@ -77,4 +77,4 @@ renderGame=function(){
   setText("performance50",perf50.fps+" FPS · "+(settings.quality==="auto"?Math.round(perf50.scale*100)+"%":settings.quality==="low"?"Economia":"Alta"));show("performance50",!!settings.showFPS)
  }
 };
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// V51 boots after the Legendary animation layer.
