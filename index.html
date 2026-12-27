@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b100e">
-<title>DARKWOOD FANTASY — Rebirth</title>
-<link rel="stylesheet" href="style.css?v=17">
+<title>DARKWOOD FANTASY — As Crônicas do Véu</title>
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <main id="game" class="game-shell">
@@ -27,7 +27,7 @@
       <div class="avatar-mark">✦</div>
       <div>
         <p class="eyebrow">VIAJANTE</p>
-        <strong id="v5Class">Sem classe</strong>
+        <strong id="v5Class">Sem classe</strong><small id="heroNameHud" class="hero-name-hud">Viajante</small>
       </div>
       <div class="level-pill">NV <span id="v5Level">1</span></div>
     </div>
@@ -55,7 +55,7 @@
     </div>
 
     <div class="world-data">
-      <span>☁ <span id="weatherText">Névoa leve</span></span>
+      <span>☁ <span id="weatherText">Névoa leve</span></span><span id="seasonHud">Primavera</span>
       <span>◈ <span id="v5Gold">0</span> ouro</span>
     </div>
 
@@ -70,14 +70,14 @@
       </div>
     </div>
 
-    <p id="resourceText" class="resource-summary">Madeira 0 · Pedra 0</p>
+    <p id="resourceText" class="resource-summary">Madeira 0 · Pedra 0</p><small id="relicHud" class="relic-hud">Sem relíquia</small>
   </section>
 
   <section id="questBox" class="quest-card">
     <div class="quest-icon">✧</div>
     <div class="quest-copy">
-      <p class="eyebrow">MISSÃO ATUAL</p>
-      <p id="questText">Explore a floresta e descubra o que aconteceu.</p>
+      <p class="eyebrow quest-eyebrow"><span id="chapterNameHud">CAPÍTULO I</span><span id="questStageLabel">1 / 21</span></p>
+      <p id="questText">Explore a floresta e descubra o que aconteceu.</p><p id="questCompass" class="quest-compass"></p>
     </div>
   </section>
 
@@ -118,7 +118,7 @@
 
 <section id="dialoguePanel" class="dialogue-panel" hidden>
   <div class="dialogue-top">
-    <div class="npc-emblem">✦</div>
+    <div class="npc-emblem" id="npcPortrait" aria-hidden="true">✦</div>
     <div>
       <p class="eyebrow">PERSONAGEM</p>
       <h2 id="dialogueSpeaker">Viajante</h2>
@@ -232,6 +232,7 @@
       <span class="map-label label-river">Rio Esquecido</span>
     </div>
 
+    <button id="fastTravelButton" class="secondary-button map-travel-button">Viajar por marcos</button>
     <p class="map-legend">
       <span>◆ Você</span>
       <span>⌂ Abrigo</span>
@@ -282,9 +283,10 @@
     <button id="interactButton" class="action-button interact-action" type="button" aria-label="Interagir">◎<small>USAR</small></button>
     <button id="runButton" class="action-button run-action" type="button" aria-label="Correr">»<small>CORRER</small></button>
     <button id="potionButton" class="action-button potion-action" type="button" aria-label="Poção">⚗<small>POÇÃO</small></button>
-    <button id="eatButton" class="action-button eat-action" type="button" aria-label="Comer">🍄<small>COMER</small></button>
+    <button id="eatButton" class="action-button eat-action" type="button" aria-label="Comer">◉<small>COMER</small></button>
     <button id="dodgeButton" class="action-button dodge-action" type="button" aria-label="Esquivar">➤<small>ESQUIVA</small></button>
-    <button id="specialButton" class="action-button special-action" type="button" aria-label="Habilidade especial">✧<small>ESPECIAL</small></button>
+    <button id="guardButton" class="action-button guard-action" type="button" aria-label="Defender">⛨<small id="guardLabel">DEFESA</small></button>
+    <button id="specialButton" class="action-button special-action" type="button" aria-label="Habilidade especial">✧<small id="specialButtonLabel">ESPECIAL</small></button>
     <button id="attackButton" class="action-button attack-action" type="button" aria-label="Atacar">⚔<small>ATACAR</small></button>
   </div>
 </div>
@@ -294,24 +296,27 @@
   <button id="journalButton" title="Diário (L)" aria-label="Diário">▤</button>
   <button id="buildButton" title="Construção (C)" aria-label="Construção">⌂</button>
   <button id="drinkButton" title="Beber (T)" aria-label="Beber água">◈</button>
+  <button id="codexButton" title="Bestiário e conquistas (N)" aria-label="Bestiário">✦</button>
 </div>
 <div class="location-ribbon" id="locationRibbon"><strong id="locationName">Clareira do Despertar</strong><small id="locationSubtitle">A floresta esconde algo antigo.</small></div>
-<div class="boss-hud" id="bossHud" hidden><strong>GUARDIÃO DO VÉU</strong><div><i id="bossBar"></i></div></div>
+<div class="boss-hud" id="bossHud" hidden><strong id="bossName">GUARDIÃO DO VÉU</strong><div><i id="bossBar"></i></div></div>
 <section id="titlePanel" class="rebirth-title modal-layer" hidden>
   <canvas id="titleArt" aria-hidden="true"></canvas>
   <div class="title-content">
     <div class="title-sigil">✦</div>
     <p class="eyebrow">UMA HISTÓRIA DE SOBREVIVÊNCIA</p>
     <h1>DARKWOOD<span>FANTASY</span></h1>
-    <p class="title-sub">A floresta lembra dos que se perdem.</p>
+    <p class="title-sub">As Crônicas do Véu</p>
+    <div id="saveSlots" class="save-slots" role="group" aria-label="Espaços de salvamento"></div>
     <div class="title-actions"><button id="newGameButton" class="primary-button">Nova jornada <span>→</span></button><button id="continueGameButton" class="secondary-button">Continuar jornada</button><button id="titleSettingsButton" class="secondary-button">Configurações</button></div>
-    <small class="title-version">REBIRTH · V17</small>
+    <small class="title-version">DEFINITIVE EDITION · V25</small>
   </div>
 </section>
 <section id="journalPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
   <div class="modal-heading"><div><p class="eyebrow">CRÔNICAS DO VÉU</p><h2>Diário e talentos</h2></div><button class="icon-button" data-close="journalPanel" aria-label="Fechar diário">×</button></div>
   <div id="journalStory" class="story-block"></div><div id="talentStats" class="story-block"></div>
   <h3>Talentos</h3><div class="rebirth-grid" id="talentGrid"></div>
+  <div id="campaignProgress" class="campaign-progress"></div>
   <h3>Registro de exploração</h3><div id="discoveryList" class="story-block"></div>
 </div></section>
 <section id="buildPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
@@ -325,15 +330,36 @@
   <label class="settings-row">Volume <input type="range" id="volumeControl" min="0" max="100" value="50"></label>
   <label class="settings-row">Qualidade gráfica <select id="qualityControl"><option value="auto">Automática</option><option value="low">Economia</option><option value="high">Alta</option></select></label>
   <label class="settings-row">Vibração/tremor de câmera <input type="checkbox" id="shakeEnabled" checked></label>
-  <p class="keyboard-guide">WASD / setas — andar · Shift — correr · Espaço/J — atacar · K — esquivar · E — interagir · Q — habilidade · I — inventário · M — mapa · L — diário · C — construção · T — beber · Esc — pausa.</p>
+  <p class="keyboard-guide">WASD / setas — andar · Shift — correr · Espaço/J — atacar · K — esquivar · E — interagir · Q — habilidade · R — defesa · N — enciclopédia · I — inventário · M — mapa · L — diário · C — construção · T — beber · Esc — pausa.</p>
+</div></section>
+<section id="characterPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
+  <div class="modal-heading"><div><p class="eyebrow">NOVA JORNADA</p><h2>Quem é você?</h2></div><button id="characterCancel" class="icon-button" aria-label="Cancelar">×</button></div>
+  <div class="character-preview"><canvas id="characterPreview" width="140" height="180" aria-label="Prévia do personagem"></canvas><div><label for="heroName">Nome do viajante</label><input id="heroName" maxlength="20" placeholder="Viajante" autocomplete="off"><label for="heroOrigin">Origem</label><select id="heroOrigin"><option value="wanderer">Errante — +1 cantil</option><option value="scholar">Erudito — +20 EXP</option><option value="hunter">Caçador — +2 carne</option></select></div></div>
+  <p class="eyebrow">MANTO</p><div id="cloakChoices" class="cloak-choices"></div>
+  <p class="modal-intro">Sua classe será determinada pelo cogumelo escolhido na floresta. Sua origem muda os recursos iniciais.</p>
+  <button id="beginJourney" class="primary-button">Despertar no Véu <span>→</span></button>
+</div></section>
+<section id="cinematicPanel" class="modal-layer cinematic-panel" hidden><div class="cinematic-copy">
+  <p id="cinematicKicker" class="eyebrow">PRÓLOGO</p><h2 id="cinematicTitle">O Despertar</h2><p id="cinematicText"></p><div id="cinematicSteps" class="cinematic-steps"></div>
+  <button id="cinematicNext" class="primary-button">Continuar <span>→</span></button><button id="cinematicSkip" class="secondary-button">Pular cena</button>
+</div></section>
+<section id="codexPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
+  <div class="modal-heading"><div><p class="eyebrow">MEMÓRIAS DA FLORESTA</p><h2>Enciclopédia</h2></div><button class="icon-button" data-close="codexPanel" aria-label="Fechar enciclopédia">×</button></div>
+  <div class="codex-tabs"><button data-codex="bestiary" class="active">Bestiário</button><button data-codex="achievements">Conquistas</button><button data-codex="factions">Facções</button><button data-codex="relics">Relíquias</button></div><div id="codexContent" class="codex-content"></div>
+</div></section>
+<section id="travelPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
+ <div class="modal-heading"><div><p class="eyebrow">MARCAS DE PASSAGEM</p><h2>Viagem rápida</h2></div><button class="icon-button" data-close="travelPanel" aria-label="Fechar">×</button></div><p class="modal-intro">Os marcos visitados se ligam pelo Véu. Viaje a um local seguro por 2 moedas.</p><div id="travelList" class="rebirth-grid"></div>
 </div></section>
 <audio id="forestMusic" preload="none" loop src="assets/forest-theme.mp3"></audio>
+<audio id="bossMusic" preload="none" loop src="assets/veil-battle.mp3"></audio>
 <div id="v5Hud" class="compatibility-anchor" aria-hidden="true"></div>
 
 </main>
-<script src="game.js?v=17" defer></script>
-<script src="art.js?v=17" defer></script>
-<script src="rebirth.js?v=17" defer></script>
+<script src="game.js?v=25" defer></script>
+<script src="art.js?v=25" defer></script>
+<script src="rebirth.js?v=25" defer></script>
+<script src="cinematic-art.js?v=25" defer></script>
+<script src="chronicles.js?v=25" defer></script>
 </body>
 </html>
 

@@ -1,47 +1,56 @@
-# DARKWOOD FANTASY — REBIRTH (V17)
+# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V25
 
-RPG 2D de fantasia sombria, exploração e sobrevivência. Funciona diretamente em um navegador moderno, sem servidor de aplicação, login ou engine externa.
+RPG 2D original de fantasia sombria, exploração, combate e sobrevivência. O jogo é um site estático, sem login obrigatório, engine externa ou servidor pago.
 
 ## Jogar
 
-Abra `index.html` em um servidor estático, ou acesse a publicação configurada no GitHub Pages. O jogo funciona com teclado e controles de toque. A música começa após uma interação do usuário.
+Abra `index.html` em um servidor estático, ou use a publicação do GitHub Pages. O som começa após a interação inicial.
 
-- WASD/setas: movimento; Shift: correr; Espaço/J: ataque; K: esquiva; Q: habilidade da classe.
-- E: interação; I/B: inventário; M: mapa; L: diário e talentos; C: construção; T: beber; F: comer; P: poção; Esc: pausa.
-- No celular, utilize o direcional virtual e os botões na tela.
-- Comece conversando com Lia, próxima ao abrigo.
+- WASD/setas: movimento; Shift: correr; Espaço/J: ataque; K: esquiva; Q: habilidade; R: defesa/aparo.
+- E: interagir; I/B: mochila; M: mapa; L: diário; C: construção; N: enciclopédia; T: beber; F: comer; P: poção; Esc: pausa.
+- No celular, use os controles virtuais; conheça Lia para escolher a marca ancestral.
+- O painel de missão indica a direção e distância aproximada do objetivo. O mapa mostra os marcos descobertos.
 
-## V11–V17
+## Edição V18–V25
 
-| Versão | Entrega |
+| Versão | Implementações |
 |---|---|
-| V11 | Colisão corrigida, inicialização ordenada, menus bloqueiam simulação, salvamento com seed e identidades estáveis, tela de morte e retorno, migração de progresso V4. |
-| V12 | Arte pixel original renderizada e cacheada, sprites direcionais, animação de passos, armas visíveis, cenário detalhado, profundidade por coordenada Y, menu inicial e HUD. |
-| V13 | Mundo com seis locais, floresta, vila, pântano, ruínas, gruta e santuário; rio/ponte, NPCs com diálogos, comércio e mapa real. |
-| V14 | Quatro famílias de inimigos comuns, Guardião, antecipação visual de ataques, magia a distância, esquiva, golpes de classe e recompensas. |
-| V15 | XP, níveis, moedas, talentos de força/vitalidade/agilidade, equipamentos aprimoráveis, diário, missão de oito etapas, descobertas. |
-| V16 | Fome/sede, água, caça, horta, fogueira posicionável, poço, leito, muralha, crafting e recuperação. |
-| V17 | Arco narrativo Capítulo I, clima, dia/noite, música instrumental original de 25 s, efeitos sonoros, configurações e autosave. |
+| V18 — Cinematic Design | Arte de título original, retratos dos personagens, atlas de árvores, terra detalhada e HUD revisado. |
+| V19 — Character Evolution | Criação do viajante, nome, origem inicial, quatro mantos, sprites e animações direcionais com equipamentos. |
+| V20 — Chronicles of the Veil | Sete capítulos e 21 estados de missão, prólogo, cenas de transição, epílogo, opções morais e três desfechos. |
+| V21 — Living Kingdom | Mapa expandido de 3.600 × 2.700 para 5.200 × 4.000, 13 locais, 7 NPCs, duas facções, missões opcionais, reputação e pequenas rotinas diurnas/noturnas. |
+| V22 — Ascension | Combos, críticos, defesa e aparo temporizado, estados de combate, talentos adicionais e seis relíquias equipáveis. |
+| V23 — Forgotten Realms | Cripta, novos oponentes e quatro chefes avançados com áreas de ataque antecipadas e três fases, além do Guardião inicial. |
+| V24 — Immersion | Trilha original de exploração e nova trilha de chefes, transição automática, partículas, iluminação, clima e estações. |
+| V25 — Definitive Edition | Enciclopédia, bestiário, conquistas, viagem por marcos, bússola de objetivos, três slots de salvamento, preservação de saves antigos e testes. |
 
-## Arquitetura
+## Campanha
 
-- `game.js`: motor original, utilitários, controles, combate e renderização base; correções estruturais.
-- `art.js`: pipeline pixel-art original, tiles cacheados, sprites, objetos e cenário.
-- `rebirth.js`: mundo com seed, gameplay avançado, persistência, interação, progressão e interface.
-- `style.css`, `index.html`: HUD responsivo e menus.
-- `assets/forest-theme.mp3`: trilha instrumental original criada para o projeto. Sem material musical de terceiros.
-- `tests/smoke.cjs`: teste automatizado da lógica e renderização Canvas com DOM simulado.
+**O Despertar** → **Os Ecos de Cinzabruma** → **A Floresta dos Esquecidos** → **O Reino Sepultado** → **A Maldição das Três Marcas** → **A Guerra dos Antigos** → **Além do Véu**.
 
-Salvamento local na chave `darkwood-fantasy-save-v17`; dados V4 são migrados quando não existe save novo. Como o mapa V4 era aleatório e não salvava todas as posições, a migração preserva atributos e inventário, mas recomeça a exploração em um mapa estável novo.
+A primeira parte da campanha permanece compatível com os sistemas V17. As escolhas nas memórias e nas facções alteram a reputação e a disponibilidade de relíquias; a escolha final determina o epílogo. As versões futuras podem expandir consequências e missões.
 
-O jogo salva automaticamente a cada 45 segundos de jogo ativo, ao escolher a classe, ao terminar o capítulo, ao sair pelo menu e quando o navegador sinaliza encerramento da página. O salvamento é local ao navegador; não há sincronização em nuvem.
+## Estrutura
 
-## Desenvolvimento e testes
+- `game.js`: motor original, controles e sistemas de base.
+- `art.js`: pixel art, tiles, objetos, sprites e renderização de mundo.
+- `rebirth.js`: mecânicas V11–V17, geração com seed, história inicial, persistência, NPCs, sobrevivência e interface.
+- `cinematic-art.js`: arte V25, atlas original com fallback procedural, cenários da campanha, personagens e efeitos.
+- `chronicles.js`: extensão da campanha, mapa expandido, decisões, combate, relíquias, slots e enciclopédia.
+- `index.html` e `style.css`: interface responsiva.
+- `assets/darkwood-keyart.webp`, `darkwood-portraits.webp`, `forest-atlas.webp`: imagens originais para Darkwood.
+- `assets/forest-theme.mp3`, `assets/veil-battle.mp3`: música instrumental original de exploração e confronto.
 
-Não há etapa de build. Execute `python3 -m http.server 8000` e abra o endereço local. Para executar os testes, instale as dependências de desenvolvimento com `npm install` e rode `npm test`.
+Os slots são locais ao navegador. Slot 1 reaproveita o save V17; os novos campos recebem defaults. O mapa original é gerado usando sua seed e dimensões anteriores para manter o posicionamento e identidades dos recursos. Saves V4 são migrados preservando a progressão possível, reiniciando a exploração em um mapa estável. Os slots 2 e 3 são independentes. Não há sincronização em nuvem.
 
-O teste automatizado cobre inicialização, Canvas, classe, crafting, construção, sequência principal de missões, gruta, derrota do chefe, salvamento/restauração consistente, mapa, diário, morte e retorno, e 180 frames. Testes manuais no aparelho físico e revisão visual do HUD em diferentes navegadores ainda são recomendados.
+## Testes
 
-## Próxima etapa
+```sh
+npm install
+npm test
+python3 -m http.server 8000
+```
 
-V18: balanceamento com jogadores, otimização no aparelho real, refinamento de acessibilidade, variedade de animações e cenários e mais conteúdo narrativo.
+O teste de lógica e Canvas com DOM simulado cobre a inicialização, criação de personagem, arte do atlas, 21 estados da campanha, NPCs, crafting, construção, chefes, facção, desfecho, relíquias, defesa, slots, compatibilidade V17, salvamento, mapa, diário, morte e retorno. O teste avança alguns encontros por chamadas diretas para verificar os estados, não representa uma sessão manual completa.
+
+Ajustes de dificuldade por playtest, desempenho em celulares físicos, acessibilidade e mais consequências de narrativa continuam recomendados. Nenhuma dependência NPM é necessária no navegador; somente os testes usam Canvas nativo via NPM.

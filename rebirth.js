@@ -1,7 +1,7 @@
 // DARKWOOD FANTASY — REBIRTH (V11–V17)
 // Game state, deterministic world, story, combat, survival and persistent progression.
 "use strict";
-const VERSION = 17, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
+const VERSION = 25, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
 const initialPlayer = {...player};
 const points = [
   {id:"shelter", name:"Clareira do Despertar", x:1800,y:1350, radius:210, subtitle:"O último refúgio seguro."},
@@ -16,6 +16,8 @@ const routes = [[1800,1350,1400,1160],[1400,1160,910,830],[1800,1350,2280,1050],
 const defaultSettings = {music:true,effects:true,volume:50,quality:"auto",shake:true};
 let settings={...defaultSettings}, state, dialogueChoices=[], lastSaveTime=0, audioContext, titleActive=true, menuBeforeSettings=false;
 let buildRecipeSelected=null, tabSelected="resources";
+let saveSlot=1;
+function activeSaveKey(){return saveSlot===1?SAVE_KEY:SAVE_KEY+"-slot"+saveSlot;}
 let projectiles=[], floatingText=[];
 const clamp = (v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 window.rebirthPixelRatio = max=>settings.quality==="low"?1:settings.quality==="high"?Math.min(window.devicePixelRatio||1,2):Math.min(window.devicePixelRatio||1,max);
@@ -129,15 +131,15 @@ function talk(npc){
  );
 }
 function buy(cost,key,n,npc){if(state.gold<cost){showMessage("Ouro insuficiente.");return}state.gold-=cost;state[key]+=n;soundEffect("collect");updateHUD();talk(npc)}
-const interactions=()=>[
+let interactions=()=>[
  ...npcs.map(n=>({...n,action:()=>talk(n)})),
  {id:"altar",name:"Altar de Veyra",x:2570,y:700,action:()=>{if(state.quest===4){state.seal=true;questTo(5);showMessage("Selo de Veyra encontrado. A gruta agora está aberta.")}else showMessage(state.seal?"O altar está em silêncio.":"A anciã da vila sabe o significado das runas.")}},
  {id:"entrance",name:"Entrada da gruta",x:3020,y:2060,action:()=>{if(!state.seal){showMessage("A passagem está selada. Encontre o selo de Veyra.");return}state.insideCave=true;teleport(3280,520);showMessage("O Guardião repousa no santuário.")}},
  {id:"exit",name:"Saída da gruta",x:3280,y:530,action:()=>{state.insideCave=false;teleport(2980,2120)}},
  ...state.structures.map(b=>({...b,name:buildNames[b.type],action:()=>useStructure(b)})),
- ...woods.filter(i=>!i.collected).map(i=>({...i,name:"Madeira",action:()=>gather(i,"wood")})),
- ...stones.filter(i=>!i.collected).map(i=>({...i,name:"Pedra",action:()=>gather(i,"stone")})),
- ...mushrooms.filter(i=>!i.collected).map(i=>({...i,name:i.strange?"Essência":"Cogumelo",action:()=>gather(i,i.strange?"strange":"mushroom")}))
+ ...woods.filter(i=>!i.collected&&Math.abs(i.x-player.x)<80&&Math.abs(i.y-player.y)<80).map(i=>({...i,name:"Madeira",action:()=>gather(i,"wood")})),
+ ...stones.filter(i=>!i.collected&&Math.abs(i.x-player.x)<80&&Math.abs(i.y-player.y)<80).map(i=>({...i,name:"Pedra",action:()=>gather(i,"stone")})),
+ ...mushrooms.filter(i=>!i.collected&&Math.abs(i.x-player.x)<80&&Math.abs(i.y-player.y)<80).map(i=>({...i,name:i.strange?"Essência":"Cogumelo",action:()=>gather(i,i.strange?"strange":"mushroom")}))
 ];
 function teleport(x,y){player.x=x;player.y=y;camera.x=clamp(x-canvas.clientWidth/2,0,world.width-canvas.clientWidth);camera.y=clamp(y-canvas.clientHeight/2,0,world.height-canvas.clientHeight);clearInput();}
 function gather(item,key){const arr=key==="wood"?woods:key==="stone"?stones:mushrooms;const target=arr.find(i=>i.id===item.id);if(!target||target.collected)return;target.collected=true;const n=(key==="wood"||key==="stone")?1+(player.gatherBonus||0):1;resources[key]+=n;if(key==="mushroom"&&hash(target.x,target.y,state.seed)>.62)state.herbs++;createCollectionParticles(item.x,item.y);soundEffect("collect");updateHUD();checkQuestProgress();showMessage("+"+n+" "+({wood:"madeira",stone:"pedra",strange:"essência",mushroom:"cogumelo"})[key])}
@@ -261,14 +263,14 @@ updateGame=function(dt){
  else{setText("locationName",biomeAt(player.x,player.y)==="swamp"?"Pântano das Lanternas":"Floresta Sombria");setText("locationSubtitle","Explore com cautela.")}
  if(state.insideCave&&distance(player,points[5])>245)teleport(3280,520);
  if(!state.insideCave&&distance(player,points[5])<240)teleport(3010,520);
- if(worldDay>state.lastDay){state.lastDay=worldDay;for(const a of [woods,stones,mushrooms])for(const it of a)if(it.collected&&hash(it.x,it.y,worldDay)>.65)it.collected=false;for(const e of enemies)if(e.dead&&e.type!=="boss"&&hash(e.homeX,e.homeY,worldDay)>.45){Object.assign(e,enemyAt(e.type,e.homeX,e.homeY,e.id))}}
+ if(worldDay>state.lastDay){state.lastDay=worldDay;for(const a of [woods,stones,mushrooms])for(const it of a)if(it.collected&&hash(it.x,it.y,worldDay)>.65)it.collected=false;for(const e of enemies)if(e.dead&&e.type!=="boss"&&!e.elite&&hash(e.homeX,e.homeY,worldDay)>.45){Object.assign(e,enemyAt(e.type,e.homeX,e.homeY,e.id))}}
  if(state.playSeconds-lastSaveTime>45){lastSaveTime=state.playSeconds;saveGame(true)}
 };
 drawPauseOverlay=function(){};
 function saveGameV17(silent=false){
  if(!state||titleActive||!player.classId||gameOver)return false;
  const data={version:17,seed:state.seed,player:{...player},resources:{...resources},craftedItems:{...craftedItems},survival:{...survival},state:{...state},progress:{experience,playerLevel,experienceRequired,worldTime,worldDay,weather},collected:[...woods,...stones,...mushrooms].filter(i=>i.collected).map(i=>i.id),enemies:enemies.map(e=>({...e}))};
- const ok=setStore(SAVE_KEY,data);if(!silent){setText("saveStatus",ok?"Jornada salva neste dispositivo.":"Não foi possível salvar.");showMessage(ok?"Jornada salva.":"Falha no armazenamento.");}syncContinue();return ok;
+ const ok=setStore(activeSaveKey(),data);if(!silent){setText("saveStatus",ok?"Jornada salva neste dispositivo.":"Não foi possível salvar.");showMessage(ok?"Jornada salva.":"Falha no armazenamento.");}syncContinue();return ok;
 }
 saveGame=saveGameV17;
 function resetWorld(seed){
@@ -286,10 +288,10 @@ function restore(data){
 }
 function closeAll(){for(const id of menus)show(id,false);inventoryOpen=false;clearInput()}
 function enterGame(){titleActive=false;closeAll();paused=false;gameOver=false;updateHUD();updateQuest();updateWorldTimeDisplay();syncMusic();if(!player.classId)showMessage("Fale com Lia, logo ao lado do abrigo.",4)}
-function syncContinue(){$("continueGameButton").disabled=!safeJSON(SAVE_KEY)&&!safeJSON("darkwood-fantasy-save-v4")}
-loadGame=function(){const data=safeJSON(SAVE_KEY);if(restore(data)){enterGame();showMessage("Jornada restaurada.");return true}
+function syncContinue(){$("continueGameButton").disabled=!safeJSON(activeSaveKey())&&!(saveSlot===1&&safeJSON("darkwood-fantasy-save-v4"))}
+loadGame=function(){const data=safeJSON(activeSaveKey());if(restore(data)){enterGame();showMessage("Jornada restaurada.");return true}
  // Preserve essential progression from the old V4 format. Old maps had no stable seed.
- const old=safeJSON("darkwood-fantasy-save-v4");if(old?.version===4&&old.player&&old.resources){resetWorld(Date.now());Object.assign(player,old.player);Object.assign(resources,old.resources);Object.assign(craftedItems,old.craftedItems||{});Object.assign(survival,old.survival||{});experience=old.progression?.experience||0;playerLevel=old.progression?.playerLevel||1;experienceRequired=old.progression?.experienceRequired||100;state.quest=player.classId?1:0;state.skillPoints=Math.max(0,playerLevel-1);teleport(shelter.x,shelter.y+46);enterGame();saveGame(true);showMessage("Progresso antigo migrado. O mapa foi reconstruído.");return true}
+ const old=saveSlot===1?safeJSON("darkwood-fantasy-save-v4"):null;if(old?.version===4&&old.player&&old.resources){resetWorld(Date.now());Object.assign(player,old.player);Object.assign(resources,old.resources);Object.assign(craftedItems,old.craftedItems||{});Object.assign(survival,old.survival||{});experience=old.progression?.experience||0;playerLevel=old.progression?.playerLevel||1;experienceRequired=old.progression?.experienceRequired||100;state.quest=player.classId?1:0;state.skillPoints=Math.max(0,playerLevel-1);teleport(shelter.x,shelter.y+46);enterGame();saveGame(true);showMessage("Progresso antigo migrado. O mapa foi reconstruído.");return true}
  showMessage("Nenhum salvamento compatível.");return false};
 function titleScreen(){closeAll();titleActive=true;paused=true;show("titlePanel");show("bossHud",false);syncContinue();syncMusic();if(typeof drawTitleArt==="function")drawTitleArt()}
 togglePause=function(){if(titleActive||gameOver)return;if(opened("pausePanel")){resumeGame();return}if(modalOpen())return;paused=true;openModal("pausePanel")};
@@ -304,7 +306,7 @@ function bindRebirthUI(){
  const consumables=document.createElement("div");consumables.id="rebirthConsumables";consumables.className="rebirth-grid";consumables.append(cardButton("Beber água","Restaura sede.",drink),cardButton("Comer","Carne ou cogumelos.",eatFood),cardButton("Usar poção","Recupera 45 de vida.",()=>{if(craftedItems.potion>0&&player.hp<player.maxHp){craftedItems.potion--;player.hp=Math.min(player.maxHp,player.hp+45);updateHUD();showMessage("Poção usada.")}else showMessage("Sem poção ou vida cheia.")}));document.querySelector(".inventory-content").append(consumables);consumables.hidden=true;
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
  $("specialButton").querySelector("small").id="specialButtonLabel";
- setBtn("newGameButton",()=>{if(safeJSON(SAVE_KEY)&&!confirm("Iniciar nova jornada? O salvamento anterior será substituído após escolher a classe."))return;resetWorld(Date.now());enterGame()});
+ setBtn("newGameButton",()=>{if(safeJSON(activeSaveKey())&&!confirm("Iniciar nova jornada? O salvamento anterior será substituído após escolher a classe."))return;if(typeof openCharacterCreator==="function")openCharacterCreator();else{resetWorld(Date.now());enterGame()}});
  setBtn("continueGameButton",loadGame);setBtn("titleButton",()=>{saveGame(true);titleScreen()});
  setBtn("settingsButton",openSettings);setBtn("titleSettingsButton",openSettings);
  setBtn("journalButton",openJournal);setBtn("buildButton",openBuild);setBtn("drinkButton",drink);setBtn("dialogueClose",closeDialogue);setBtn("dialogueContinue",closeDialogue);
@@ -314,10 +316,10 @@ function bindRebirthUI(){
  for(const [id,key]of [["musicEnabled","music"],["effectsEnabled","effects"],["volumeControl","volume"],["qualityControl","quality"],["shakeEnabled","shake"]])$(id).addEventListener("input",e=>{settings[key]=e.target.type==="checkbox"?e.target.checked:key==="volume"?Number(e.target.value):e.target.value;setStore(SETTINGS_KEY,settings);syncMusic()});
  window.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
-  if(k==="escape"){e.preventDefault();if(e.repeat)return;if(opened("settingsPanel"))closeSettings();else if(opened("inventoryPanel"))toggleInventory();else if(opened("mapPanel"))closeModal("mapPanel");else if(opened("journalPanel"))closeModal("journalPanel");else if(opened("buildPanel"))closeModal("buildPanel");else if(opened("dialoguePanel"))closeDialogue();else if(opened("classSelection"))closeModal("classSelection");else togglePause();return}
+  if(k==="escape"){e.preventDefault();if(e.repeat)return;if(opened("settingsPanel"))closeSettings();else if(opened("inventoryPanel"))toggleInventory();else if(opened("mapPanel"))closeModal("mapPanel");else if(opened("journalPanel"))closeModal("journalPanel");else if(opened("buildPanel"))closeModal("buildPanel");else if(opened("dialoguePanel"))closeDialogue();else if(opened("classSelection"))closeModal("classSelection");else if(typeof closeChroniclesModal==="function"&&closeChroniclesModal()){}else togglePause();return}
   if(k==="i"||k==="b"){if(!e.repeat&&(activePlay()||inventoryOpen))toggleInventory();return}
   if(!activePlay())return;keysDown.add(k);if(e.repeat)return;
-  const actions={e:interact," ":attack,j:attack,k:dodge,q:useSpecialAbility,m:mapOpen,l:openJournal,c:openBuild,t:drink,p:usePotion,f:eatFood};
+  const actions={n:()=>typeof openCodex==="function"&&openCodex(),r:()=>typeof guard==="function"&&guard(),e:interact," ":attack,j:attack,k:dodge,q:useSpecialAbility,m:mapOpen,l:openJournal,c:openBuild,t:drink,p:usePotion,f:eatFood};
   if(actions[k])actions[k]();
  },{passive:false});
  // Releasing run outside its button must not leave sprint stuck.
@@ -329,4 +331,4 @@ function bootRebirth(){
  settings={...defaultSettings,...(safeJSON(SETTINGS_KEY)||{})};
  state=newState(73129);generateRebirthWorld();initializeDarkwood();bindRebirthUI();show("classSelection",false);titleScreen();updateHUD();updateQuest();
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// V25 loads the Chronicles modules before booting.

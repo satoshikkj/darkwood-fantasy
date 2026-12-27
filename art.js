@@ -100,7 +100,7 @@ function drawCharacter(ent,kind,enemy=false){
  const frame=(enemy?ent.state==="chase":ent.moving)?Math.floor(performance.now()/120)%4:0,dir=headingDir(dx||0,dy||1),scale=kind==="boss"?3:1.8;
  ctx.save();if(!enemy&&kind===player.classId&&player.invulnerable>0&&Math.floor(performance.now()/80)%2)ctx.globalAlpha=.5;
  const sp=characterSprite(kind,dir,frame,!enemy&&!!craftedItems.sword);drawPixel(sp,x,y,scale);ctx.restore();
- if(enemy){let width=ent.type==="boss"?68:32,top=y-38*scale+1;rect(ctx,"#241d21",x-width/2,top,width,4);rect(ctx,"#b95a58",x-width/2,top,width*ent.hp/ent.maxHp,4);if(ent.type==="boss")drawText("Guardião",x,top-8,11,"#d5b2e1","center")}
+ if(enemy){let width=ent.type==="boss"?68:32,top=y-sp.height*scale+3;rect(ctx,"#241d21",x-width/2,top,width,4);rect(ctx,"#b95a58",x-width/2,top,width*ent.hp/ent.maxHp,4);if(ent.type==="boss"||ent.elite)drawText(ent.name||"Guardião",x,top-8,11,"#d5b2e1","center")}
 }
 function renderWorldArt(){
  drawGround();
@@ -112,8 +112,9 @@ function renderWorldArt(){
   for(const [a,k]of [[woods,"wood"],[stones,"stone"],[mushrooms,"mushroom"]])for(const item of a){if(item.collected)continue;add(item.x,item.y,()=>{drawPixel(resourceSprite(k==="mushroom"&&item.strange?"strange":k),item.x-camera.x,item.y-camera.y,1.5);if(k==="mushroom"&&item.strange){ctx.globalAlpha=.45+.2*Math.sin(performance.now()*.004);rect(ctx,"#ce9de8",item.x-camera.x+9,item.y-camera.y-17,2,2);ctx.globalAlpha=1}})}
   for(const [x,y,v]of [[1800,1340,0],[835,800,1],[980,800,0],[912,745,1]])add(x,y,()=>drawPixel(houseSprite(v),x-camera.x,y-camera.y,1.8));
   for(const [x,y,type]of [[2570,700,"ruin"],[3020,2060,"cave"]])add(x,y,()=>drawPixel(landmarkSprite(type),x-camera.x,y-camera.y,2));
-  for(const n of npcs)add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-67,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-77,4,4)});
+  for(const n of npcs)add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-84,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-94,4,4)});
   for(const b of state.structures)add(b.x,b.y,()=>drawStructure(b));
+  if(typeof drawChronicleProps==="function")drawChronicleProps(add);
  }else{add(3280,530,()=>drawPixel(landmarkSprite("portal"),3280-camera.x,530-camera.y,1.6));for(let i=0;i<10;i++){let a=i*Math.PI*.2,x=3280+Math.cos(a)*205,y=350+Math.sin(a)*205;add(x,y,()=>drawPixel(rockSprite(i%3,"cave"),x-camera.x,y-camera.y,2.4))}}
  for(const e of enemies)if(!e.dead&&canSeeEnemy(e))add(e.x,e.y,()=>drawCharacter(e,e.type,true));
  add(player.x,player.y,()=>{drawCharacter(player,player.classId||"traveler");if(player.attackTimer>0){let x=player.x-camera.x,y=player.y-camera.y,ang=Math.atan2(player.dirY,player.dirX);ctx.strokeStyle=player.classId==="mage"?"#c9a2ff":"#f4ddb0";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y-15,35,ang-1,ang+1);ctx.stroke()}});

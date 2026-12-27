@@ -1567,3 +1567,72 @@ button:active {
 @media(max-width:800px){.location-ribbon{top:auto;bottom:185px;max-width:70%;width:100%;}.location-ribbon strong{font-size:13px}.location-ribbon small{display:none}.boss-hud{top:190px}.rebirth-dock{top:48%;transform:translateY(-10%)}.rebirth-dock button{width:36px;height:36px}.quest-card{max-width:94vw}.rebirth-window{max-height:86dvh}.title-content{gap:10px}.title-sigil{font-size:38px}}
 @media(orientation:landscape) and (max-height:500px){.location-ribbon{top:7px;bottom:auto;max-width:35%}.boss-hud{top:48px}.rebirth-dock{top:42%}.rebirth-dock button{width:32px;height:32px}.title-content{gap:4px;padding:5px}.title-sigil{display:none}.title-content h1{font-size:50px}.title-content h1 span{margin-top:5px}.title-sub{margin:3px}.title-actions{gap:4px}.title-actions button{padding:7px;min-height:30px}.title-version{margin:3px}}
 @media(max-width:360px){.rebirth-grid{grid-template-columns:1fr}.location-ribbon{bottom:180px}}
+
+/* V25 — As Crônicas do Véu. Premium original key art and adaptive game UI. */
+:root{--gold:#d4af72;--text:#e9e3d1;--muted:#a8ad9a;--border:rgba(180,160,112,.30);--panel:#141d1a;--radius:9px}
+#game,.game-shell{background:#0f1717}
+.status-card{background:linear-gradient(150deg,rgba(15,23,22,.96),rgba(24,33,28,.88));border:1px solid #ad92544f;box-shadow:0 8px 26px #02090780,inset 0 1px #d8c49412;border-radius:8px}
+.status-card .eyebrow{margin-bottom:3px;color:#b8ad87}
+.hero-name-hud{display:block;color:#dfd0ac;font-size:10px;max-width:125px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.relic-hud{display:block;margin-top:4px;color:#d4b983;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.world-data{display:flex;flex-wrap:wrap;align-items:center}
+.meter{background:#070c0b;border-radius:2px;height:7px;border:1px solid #cac4a018}.meter>div{border-radius:1px}
+#hpBar{background:linear-gradient(90deg,#833439,#bc605d)}#staminaBar{background:linear-gradient(90deg,#5e815c,#c0bf7e)}#v5XpBar{background:linear-gradient(90deg,#71618f,#bcb0d5)}
+.level-pill,.avatar-mark,.moon-mark{border-radius:4px}
+.quest-card{border-radius:7px;border-color:#b19a6680;background:linear-gradient(120deg,#18221df5,#101a18e8);box-shadow:0 6px 20px #0008}
+.quest-eyebrow{display:flex;align-items:center;gap:5px;justify-content:space-between;color:#bda779;letter-spacing:.65px}.quest-eyebrow span:last-child{white-space:nowrap;color:#b1ad97}
+.quest-copy{width:100%;min-width:0}.quest-compass{color:#d2b980;font-size:10px;margin:4px 0 0;min-height:10px}
+.location-ribbon{top:58px;background:#0f18178c;padding:6px 12px;border-radius:3px;border-bottom:1px solid #c7a6635c}.location-ribbon strong{font-size:14px;letter-spacing:.3px}.location-ribbon small{font-size:9px}
+.location-ribbon.chapter-flash{border-color:#d6bc78;box-shadow:0 0 30px #cbb77a44}
+.action-button,.rebirth-dock button{background:#131e1ee8;border-color:#9a99745e;border-radius:6px;box-shadow:0 3px 12px #0008;color:#d9e0d0}
+.action-button.attack-action{background:#562b2cf0;border-color:#c78370;color:#f0d2b2}.action-button.special-action{background:#382f4df0;color:#e3caee;border-color:#9b89bf}.action-button.guard-action{background:#273940f0;color:#bddcd9;border-color:#64878c}.action-button:active,.rebirth-dock button:active{background:#6a6047}
+.joystick{background:radial-gradient(circle,#1b292888 0%,#101c1c9e 65%,#0b1515a8 100%);border-color:#a3ab8850}.joystick-knob{background:radial-gradient(circle at 35% 25%,#8f9b76,#384b41);border-color:#b5b69a70}
+.rebirth-title{background:#101721 url("assets/darkwood-keyart.webp") center center/cover no-repeat;justify-content:flex-start}
+.rebirth-title #titleArt{opacity:0}
+.rebirth-title::after{background:linear-gradient(90deg,#0a1113f2 0%,#0b1314cd 31%,#0b151788 53%,#08111524 100%);z-index:-1}
+.title-content{width:min(540px,50%);margin-left:clamp(20px,5vw,90px);justify-items:start;text-align:left;padding:30px 10px;gap:15px}
+.title-sigil{font-size:32px;line-height:1;text-shadow:0 2px 18px #d7bc7a88;color:#e5d3a3}
+.title-content h1{font-size:clamp(41px,7vw,90px);letter-spacing:.045em;line-height:.96;text-shadow:0 4px 22px #000;color:#e0d7be}
+.title-content h1 span{font-size:.39em;padding:0;letter-spacing:.52em;margin-top:9px;color:#b89a61}
+.title-content .eyebrow{font-size:9px;margin:0;letter-spacing:2.2px;color:#c0ad83}
+.title-sub{text-align:left;margin:4px 0 9px;font-size:20px;color:#d4c5ac;font-style:italic}
+.title-actions{width:min(340px,100%);gap:8px}
+.primary-button{border:1px solid #d0b27b;background:linear-gradient(105deg,#c3a56f,#927348);color:#111a17;font-weight:800;border-radius:5px;text-shadow:none}
+.secondary-button{border:1px solid #a08b6066;background:#111b1beb;color:#e0d4bc;border-radius:5px;min-height:37px}
+.title-actions .primary-button,.title-actions .secondary-button{padding:13px 14px;min-height:45px;font-size:14px;text-align:left}
+.title-version{margin:1px 0;color:#b0a17f;letter-spacing:2px;font-size:10px}
+.save-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(340px,100%)}
+.save-slot{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:#11201fe0;border:1px solid #92896a50;border-radius:5px;color:#ccc7ac;padding:9px 8px;font-size:11px;text-align:left;min-width:0}
+.save-slot small{font-size:9px;color:#9ea696;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.save-slot.active{background:#514630bb;border-color:#d2b977;color:#f1e2bf}.save-slot.active small{color:#e2cda3}
+.chronicles-window{max-width:min(530px,96vw);width:100%;max-height:88dvh;overflow-y:auto;background:linear-gradient(155deg,#1b2926,#111d1b);border:1px solid #c4ad7970;border-radius:8px}
+.character-preview{display:grid;grid-template-columns:120px 1fr;gap:15px;align-items:center;margin:8px 0 20px}.character-preview canvas{width:100%;aspect-ratio:7/9;height:auto;border:1px solid #aa936d7a;border-radius:6px;image-rendering:pixelated;background:#15221d}
+.character-preview label{font-size:11px;color:#cfc3a0;display:block;margin:12px 0 6px}.character-preview input,.character-preview select{width:100%;padding:10px 9px;background:#111c1b;border:1px solid #a6926460;color:#e9e3d1;border-radius:5px;font:inherit;font-size:12px;min-width:0}
+.cloak-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.cloak-swatch{padding:11px 4px;border-radius:5px;border:1px solid #bdb49a41;color:#edebd8;font-size:11px;min-width:0}.cloak-moss{background:#47674e}.cloak-wine{background:#75434e}.cloak-night{background:#3c4e74}.cloak-ash{background:#606367}.cloak-swatch.active{outline:2px solid #dfc78d;outline-offset:2px}
+.cinematic-panel{background:linear-gradient(0deg,#0b151bf7 0%,#101720b0 55%,#111d2370 100%),url("assets/darkwood-keyart.webp") center/cover no-repeat;z-index:90;align-items:center;justify-content:center;text-align:center}
+.cinematic-copy{width:min(560px,94vw);padding:24px;display:grid;gap:16px;justify-items:center}.cinematic-copy .eyebrow{font-size:10px;color:#c8a76b;letter-spacing:4px}.cinematic-copy h2{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,5vw,52px);font-weight:500;color:#f1e6cb;line-height:1.1;margin:0;text-shadow:0 2px 10px #000}.cinematic-copy p:not(.eyebrow){color:#e1d9c2;font-family:Georgia,serif;font-size:clamp(16px,3.5vw,19px);line-height:1.7;text-shadow:0 2px 8px #000;margin:0}.cinematic-copy button{min-width:220px}.cinematic-steps{color:#c5a96d;font-size:11px;letter-spacing:2px}
+.dialogue-panel{background:linear-gradient(130deg,#1b2824fa,#101b1af7);border-radius:8px;border:1px solid #b8a16a88;box-shadow:0 10px 40px #0009}
+.npc-emblem.portrait{width:70px;height:70px;border-radius:5px;background-image:url("assets/darkwood-portraits.webp");background-size:200% 200%;background-repeat:no-repeat}
+.portrait-lia{background-position:0 0}.portrait-maelis{background-position:100% 0}.portrait-orun{background-position:0 100%}.portrait-ivar{background-position:100% 100%}
+.npc-emblem.portrait-echo{background-image:radial-gradient(circle,#7c679d,#151725);background-size:100% 100%;font-size:29px;color:#dfc9f1}
+.dialogue-panel h2{font-size:18px}.dialogue-panel #dialogueText{line-height:1.65;color:#e0ddcc}
+.campaign-progress{display:grid;gap:4px;margin:14px 0}.chapter-row{padding:9px 10px;color:#868f83;border-left:2px solid #4d5b55;background:#182520;font-size:12px;border-radius:2px}.chapter-row.current{color:#ebd7a2;border-left-color:#d3ac68;background:#53452b60}.chapter-row.done{color:#a6c2a1;border-left-color:#739779}.chapter-row.locked{opacity:.64}
+.codex-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 12px}.codex-tabs button{background:#162422;color:#b1b6a5;border:1px solid #9a906955;border-radius:4px;padding:10px 3px;font-size:10px}.codex-tabs button.active{background:#665235;color:#f0dbad;border-color:#c0a56a}
+.codex-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.codex-card{display:flex;flex-direction:column;gap:6px;min-height:80px;padding:11px;border:1px solid #a7a18032;border-radius:5px;background:#202e28}.codex-card strong{color:#e2d8bd;font-size:12px}.codex-card small{color:#abb9a3;font-size:11px;line-height:1.4}.codex-card.raro{border-color:#779fa9;color:#c3e2e2}.codex-card.épico{border-color:#b490d0}.codex-card.lendário{border-color:#d3ae63}.codex-card button{padding:6px;min-height:33px;font-size:10px}
+.map-travel-button{display:block;width:100%;margin-top:8px}.boss-hud{top:100px}
+@media(max-width:800px){
+ .rebirth-title{justify-content:center;background-position:62% center}
+ .rebirth-title::after{background:linear-gradient(0deg,#091212f8 0%,#101819bd 56%,#10171955 100%)}
+ .title-content{margin:0;width:min(460px,94vw);align-self:center;justify-items:center;text-align:center;gap:12px;padding:18px 16px}
+ .title-content h1{font-size:clamp(38px,10.8vw,68px)}.title-content h1 span{padding-left:.39em;letter-spacing:.39em}.title-sub{text-align:center;font-size:17px;margin:3px 0}
+ .title-actions .primary-button,.title-actions .secondary-button{text-align:center;padding:12px 12px}
+ .location-ribbon{top:auto;bottom:240px;max-width:91%;width:auto;min-width:160px}.location-ribbon strong{font-size:12px}
+ .boss-hud{top:191px}.quest-card{bottom:163px}.interaction-hint{bottom:141px}.notification{top:180px}
+ .status-card{padding:9px}.hero-name-hud{font-size:9px;max-width:77px}.relic-hud{font-size:8px}.quest-compass{font-size:9px}
+ .action-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;width:min(260px,calc(100% - 106px));gap:5px;bottom:max(10px,env(safe-area-inset-bottom))}
+ .action-button{width:100%;height:46px;max-width:51px}.attack-action{width:100%;height:50px;max-width:53px}
+ .rebirth-dock{top:45%;gap:6px;transform:none}.rebirth-dock button{height:34px;width:34px}
+ .npc-emblem.portrait{width:56px;height:56px}
+}
+@media(max-width:360px){.character-preview{grid-template-columns:98px 1fr;gap:9px}.title-content h1{font-size:38px}.hero-name-hud{max-width:58px}.action-controls{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.action-button{height:41px;font-size:17px}.action-button small{font-size:5px}.location-ribbon{bottom:233px}}
+@media(orientation:landscape) and (max-height:500px){.title-content{margin-left:20px;width:48%;justify-items:start;text-align:left;gap:5px;padding:6px;max-height:97dvh}.title-content h1{font-size:43px}.title-content h1 span{padding:0;margin-top:3px}.title-sub{font-size:14px;text-align:left}.title-actions .primary-button,.title-actions .secondary-button{min-height:27px;padding:6px 8px;font-size:11px}.title-version{font-size:8px}.save-slot{padding:5px}.rebirth-title{justify-content:flex-start}.location-ribbon{top:45px;bottom:auto}.boss-hud{top:78px}.quest-card{bottom:8px;max-width:36vw}.interaction-hint{bottom:105px}.notification{top:95px}.action-controls{width:250px;bottom:7px}.action-button{height:40px}.rebirth-dock{top:43%;gap:3px}.rebirth-dock button{height:28px;width:28px}.cinematic-copy{gap:7px;padding:10px}.cinematic-copy button{min-height:30px;padding:5px}.cinematic-copy p:not(.eyebrow){font-size:14px}.cinematic-copy h2{font-size:30px}}
+@media(min-width:1000px){.title-content{padding-left:32px}.quest-card{bottom:45px;width:min(360px,36vw)}.action-controls{width:320px}.location-ribbon{top:60px}}
