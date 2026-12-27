@@ -224,13 +224,16 @@ function generateWorld() {
 
 }
 
-generateWorld();
 
 /* =========================================================
    COLLISIONS
 ========================================================= */
 
-function isBlocked(x, y, radius) {
+function collidesWithWorld(x, y, radius = 15) {
+    return isBlocked(x, y, radius);
+}
+
+function isBlocked(x, y, radius = 15) {
 
     for (const tree of trees) {
 
@@ -473,12 +476,12 @@ function updateInventoryUI() {
 
 inventoryButton.addEventListener(
     "click",
-    toggleInventory
+    () => toggleInventory()
 );
 
 closeInventory.addEventListener(
     "click",
-    toggleInventory
+    () => toggleInventory()
 );
 
 inventoryPanel.addEventListener("pointerdown", e => {
@@ -1231,14 +1234,14 @@ const resumeButtonElement = getElement("resumeButton");
 if (pauseButtonElement) {
     pauseButtonElement.addEventListener(
         "click",
-        togglePause
+        () => togglePause()
     );
 }
 
 if (resumeButtonElement) {
     resumeButtonElement.addEventListener(
         "click",
-        resumeGame
+        () => resumeGame()
     );
 }
 
@@ -1292,7 +1295,7 @@ const restartButtonElement = getElement("restartButton");
 if (restartButtonElement) {
     restartButtonElement.addEventListener(
         "click",
-        restartPlayer
+        () => restartPlayer()
     );
 }
 
@@ -1383,61 +1386,6 @@ let animationFrameId = null;
 ========================================================= */
 
 const keysDown = new Set();
-
-window.addEventListener("keydown", event => {
-
-    keysDown.add(event.key.toLowerCase());
-
-    if (
-        ["arrowup", "arrowdown", "arrowleft", "arrowright", " "]
-            .includes(event.key.toLowerCase())
-    ) {
-        event.preventDefault();
-    }
-
-    if (event.repeat) return;
-
-    if (event.key.toLowerCase() === "escape") {
-        const mapPanel = getElement("mapPanel");
-        const dialoguePanel = getElement("dialoguePanel");
-        if (mapPanel && !mapPanel.hidden) {
-            mapPanel.hidden = true;
-            mapPanel.classList.remove("open");
-            return;
-        }
-        if (dialoguePanel && !dialoguePanel.hidden) {
-            dialoguePanel.hidden = true;
-            return;
-        }
-    }
-
-    switch (event.key.toLowerCase()) {
-
-        case "e":
-            interact();
-            break;
-
-        case "i":
-        case "b":
-            toggleInventory();
-            break;
-
-        case "escape":
-            togglePause();
-            break;
-
-        case " ":
-        case "j":
-            attack();
-            break;
-
-        case "shift":
-        case "k":
-            dodge();
-            break;
-    }
-
-}, { passive: false });
 
 window.addEventListener("keyup", event => {
     keysDown.delete(event.key.toLowerCase());
@@ -1884,7 +1832,7 @@ function resizeGameCanvas() {
     const cssWidth = Math.max(1, rect.width || window.innerWidth || document.documentElement.clientWidth);
     const cssHeight = Math.max(1, rect.height || window.innerHeight || document.documentElement.clientHeight);
     const maxPixelRatio = window.innerWidth <= 768 ? 1.5 : 1.75;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+    const pixelRatio = window.rebirthPixelRatio ? window.rebirthPixelRatio(maxPixelRatio) : Math.min(window.devicePixelRatio || 1, maxPixelRatio);
     const targetWidth = Math.max(1, Math.floor(cssWidth * pixelRatio));
     const targetHeight = Math.max(1, Math.floor(cssHeight * pixelRatio));
 
@@ -3722,7 +3670,8 @@ function renderGame() {
     const height = Math.max(1, canvas.clientHeight || rect.height || window.innerHeight);
 
     // Keep the backing store synchronized with the actual visible canvas size.
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 768 ? 1.5 : 1.75);
+    const maxRatio = window.innerWidth <= 768 ? 1.5 : 1.75;
+    const pixelRatio = window.rebirthPixelRatio ? window.rebirthPixelRatio(maxRatio) : Math.min(window.devicePixelRatio || 1, maxRatio);
     const targetWidth = Math.max(1, Math.floor(width * pixelRatio));
     const targetHeight = Math.max(1, Math.floor(height * pixelRatio));
     if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
@@ -4259,7 +4208,7 @@ function loadGame() {
 function initializeV4Systems() {
     const save = getElement("saveButton");
     const load = getElement("loadButton");
-    if (save) save.addEventListener("click", saveGame);
+    if (save) save.addEventListener("click", () => saveGame());
     if (load) load.addEventListener("click", loadGame);
     updateInventoryUI();
 }
@@ -4281,19 +4230,4 @@ function initializeDarkwood() {
     startGame();
 }
 
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeDarkwood,
-        { once: true }
-    );
-
-} else {
-
-    initializeDarkwood();
-}
-
-/* =========================================================
-   END OF DARKWOOD game.js
-========================================================= */
+// The Rebirth module starts the game after rendering and state systems load.

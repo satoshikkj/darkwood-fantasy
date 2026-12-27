@@ -1,0 +1,8 @@
+{
+  "name": "darkwood-fantasy",
+  "version": "17.0.0",
+  "private": true,
+  "description": "DARKWOOD FANTASY — Rebirth",
+  "scripts": {"test": "node tests/smoke.cjs"},
+  "devDependencies": {"@napi-rs/canvas": "^0.1.80"}
+}

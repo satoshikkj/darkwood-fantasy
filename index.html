@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b100e">
-<title>DARKWOOD — Fantasia Sombria</title>
-<link rel="stylesheet" href="style.css">
+<title>DARKWOOD FANTASY — Rebirth</title>
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <main id="game" class="game-shell">
@@ -142,9 +142,9 @@
     </div>
 
     <div class="inventory-tabs">
-      <span class="active">Recursos</span>
-      <span>Equipamento</span>
-      <span>Consumíveis</span>
+      <button type="button" data-tab="resources" class="active">Recursos</button>
+      <button type="button" data-tab="equipment">Equipamento</button>
+      <button type="button" data-tab="consumables">Consumíveis</button>
     </div>
 
     <div class="inventory-content">
@@ -223,8 +223,8 @@
     </div>
 
     <div id="mapContainer" class="map-container">
-      <div class="map-path path-one"></div>
-      <div class="map-path path-two"></div>
+      <canvas id="worldMap" aria-label="Mapa interativo da região"></canvas>
+      
       <span id="mapPlayer" class="map-pin player-pin">◆</span>
       <span id="mapShelter" class="map-pin shelter-pin">⌂</span>
       <span id="mapElder" class="map-pin elder-pin">✦</span>
@@ -261,6 +261,8 @@
       <button id="resumeButton" class="primary-button" type="button">Continuar jogando <span>→</span></button>
       <button id="saveButton" class="secondary-button" type="button">Salvar progresso</button>
       <button id="loadButton" class="secondary-button" type="button">Carregar progresso</button>
+      <button id="settingsButton" class="secondary-button" type="button">Configurações</button>
+      <button id="titleButton" class="secondary-button" type="button">Salvar e voltar ao menu</button>
     </div>
 
     <p id="saveStatus" class="save-status" aria-live="polite"></p>
@@ -288,9 +290,50 @@
 </div>
 
 <button id="pauseButton" class="pause-button" type="button" aria-label="Pausar jogo">Ⅱ</button>
+<div class="rebirth-dock" aria-label="Menu de ferramentas">
+  <button id="journalButton" title="Diário (L)" aria-label="Diário">▤</button>
+  <button id="buildButton" title="Construção (C)" aria-label="Construção">⌂</button>
+  <button id="drinkButton" title="Beber (T)" aria-label="Beber água">◈</button>
+</div>
+<div class="location-ribbon" id="locationRibbon"><strong id="locationName">Clareira do Despertar</strong><small id="locationSubtitle">A floresta esconde algo antigo.</small></div>
+<div class="boss-hud" id="bossHud" hidden><strong>GUARDIÃO DO VÉU</strong><div><i id="bossBar"></i></div></div>
+<section id="titlePanel" class="rebirth-title modal-layer" hidden>
+  <canvas id="titleArt" aria-hidden="true"></canvas>
+  <div class="title-content">
+    <div class="title-sigil">✦</div>
+    <p class="eyebrow">UMA HISTÓRIA DE SOBREVIVÊNCIA</p>
+    <h1>DARKWOOD<span>FANTASY</span></h1>
+    <p class="title-sub">A floresta lembra dos que se perdem.</p>
+    <div class="title-actions"><button id="newGameButton" class="primary-button">Nova jornada <span>→</span></button><button id="continueGameButton" class="secondary-button">Continuar jornada</button><button id="titleSettingsButton" class="secondary-button">Configurações</button></div>
+    <small class="title-version">REBIRTH · V17</small>
+  </div>
+</section>
+<section id="journalPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
+  <div class="modal-heading"><div><p class="eyebrow">CRÔNICAS DO VÉU</p><h2>Diário e talentos</h2></div><button class="icon-button" data-close="journalPanel" aria-label="Fechar diário">×</button></div>
+  <div id="journalStory" class="story-block"></div><div id="talentStats" class="story-block"></div>
+  <h3>Talentos</h3><div class="rebirth-grid" id="talentGrid"></div>
+  <h3>Registro de exploração</h3><div id="discoveryList" class="story-block"></div>
+</div></section>
+<section id="buildPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
+  <div class="modal-heading"><div><p class="eyebrow">ABRIGO E SOBREVIVÊNCIA</p><h2>Construção</h2></div><button class="icon-button" data-close="buildPanel" aria-label="Fechar construção">×</button></div>
+  <p class="modal-intro">Construa no ponto livre próximo a você. Interaja com suas estruturas para utilizá-las.</p><div class="rebirth-grid" id="buildGrid"></div>
+</div></section>
+<section id="settingsPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
+  <div class="modal-heading"><div><p class="eyebrow">PREFERÊNCIAS</p><h2>Configurações</h2></div><button class="icon-button" data-close="settingsPanel" aria-label="Fechar configurações">×</button></div>
+  <label class="settings-row">Música original <input type="checkbox" id="musicEnabled" checked></label>
+  <label class="settings-row">Efeitos sonoros <input type="checkbox" id="effectsEnabled" checked></label>
+  <label class="settings-row">Volume <input type="range" id="volumeControl" min="0" max="100" value="50"></label>
+  <label class="settings-row">Qualidade gráfica <select id="qualityControl"><option value="auto">Automática</option><option value="low">Economia</option><option value="high">Alta</option></select></label>
+  <label class="settings-row">Vibração/tremor de câmera <input type="checkbox" id="shakeEnabled" checked></label>
+  <p class="keyboard-guide">WASD / setas — andar · Shift — correr · Espaço/J — atacar · K — esquivar · E — interagir · Q — habilidade · I — inventário · M — mapa · L — diário · C — construção · T — beber · Esc — pausa.</p>
+</div></section>
+<audio id="forestMusic" preload="none" loop src="assets/forest-theme.mp3"></audio>
 <div id="v5Hud" class="compatibility-anchor" aria-hidden="true"></div>
 
 </main>
-<script src="game.js" defer></script>
+<script src="game.js?v=17" defer></script>
+<script src="art.js?v=17" defer></script>
+<script src="rebirth.js?v=17" defer></script>
 </body>
 </html>
+
