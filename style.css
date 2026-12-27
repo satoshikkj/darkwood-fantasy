@@ -1718,3 +1718,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  .companion-hud{top:calc(var(--hero-end45,120px) + 36px)}
  .boss-hud{top:57px}
 }
+
+/* MASTERPIECE — compact status panels, no overlap with the touch controls. */
+.eclipse-status50{display:block;margin-top:5px;color:#e7d4a5;font:600 10px/1.35 system-ui,sans-serif;letter-spacing:.035em;pointer-events:none}
+.performance50{position:absolute;z-index:8;bottom:12px;left:50%;transform:translateX(-50%);padding:3px 8px;background:#101c1de0;color:#c7dcb9;font:10px/1.3 system-ui,sans-serif;pointer-events:none;border-radius:3px}
+.eclipse-status50[hidden],.performance50[hidden]{display:none!important}
+@media(max-width:600px){.eclipse-status50{font-size:9px}.performance50{bottom:4px;font-size:9px}}

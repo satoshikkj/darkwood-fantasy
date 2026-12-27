@@ -1,4 +1,4 @@
-# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V45 — Ascension Edition
+# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V50 — Masterpiece Edition
 
 RPG 2D original de fantasia sombria, exploração, combate e sobrevivência. O jogo é um site estático, sem login obrigatório, engine externa ou servidor pago.
 
@@ -101,3 +101,19 @@ npm run test:browser
 ```
 
 Use `CHROMIUM_PATH` para um Chromium instalado manualmente. O roteiro usa um servidor estático local, quatro tamanhos de viewport e controla menus reais antes de validar o estado. Não confunda a frequência de quadros de uma execução headless com desempenho de um aparelho físico. A dificuldade e a experiência visual ainda precisam de playtests manuais, medição em celulares físicos e feedback externo. Os testes simulados não substituem uma sessão completa no navegador. Nenhuma dependência NPM é necessária no navegador; somente os testes usam Canvas nativo via NPM.
+
+
+## V46–V50 — Masterpiece Edition
+| Versão | Mudanças |
+| --- | --- |
+| V46 — Identidade visual | Seis sprites originais de NPCs e seis elementos de cenário; sombra, movimento e iluminação de lanternas. |
+| V47 — Combate responsivo | Esquiva direcional contínua, buffer de ataque, ataque contínuo opcional, corrida independente de multitoque, ajuste de armas e leitura dos atributos. |
+| V48 — Epílogo | Nova conversa com Lia, duas decisões finais persistentes, registro de combate no Diário. |
+| V49 — Observatório do Eclipse | Segredo após campanha e duas memórias, três provações, checkpoints, dois equipamentos míticos, conquista, repetição sem loot duplicado. |
+| V50 — Estabilidade | Resolução adaptativa em modo automático, contador de FPS opcional, testes de arte e regressão dos sistemas anteriores. |
+
+### Descobrir o Observatório
+Termine a campanha, encontre duas memórias e fale com Lia. Rastreie o Observatório no Diário e acenda o braseiro em seu interior. Cada provação completa é salva; se sair em meio a uma onda, recomeça apenas aquela onda. O altar paga uma vez, e repetir permite manter um registro de tempo ativo das três ondas sem repetir uma onda interrompida. Os saves existentes V17–V45 continuam compatíveis.
+
+### Validação V50
+`npm test` verifica a campanha anterior, 12 novos sprites, bloqueio da nova área antes do desbloqueio, as três ondas, checkpoint, recompensas únicas, repetição, esquiva e entrada de combate. O teste adicional Playwright demanda uma instalação funcional do Chromium; FPS e ergonomia em dispositivos físicos precisam de testes específicos.

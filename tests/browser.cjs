@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
   const context=await browser.newContext({viewport:size,deviceScaleFactor:size.width<800?2:1,hasTouch:size.width<800,isMobile:size.width<800});
   const page=await context.newPage(),errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});
   await page.goto(url,{waitUntil:'load'});await page.locator('#newGameButton').waitFor({state:'visible'});
-  await page.waitForFunction(()=>ascSprites45.bosses.filter(Boolean).length===6&&ascSprites45.creatures.filter(Boolean).length===6,{timeout:12000});
+  await page.waitForFunction(()=>ascSprites45.bosses.filter(Boolean).length===6&&ascSprites45.creatures.filter(Boolean).length===6&&masterpieceSprites50.npcs.filter(Boolean).length===6&&masterpieceSprites50.props.filter(Boolean).length===6,{timeout:12000});
   // Real controls: create a character, close intro/tutorial, begin walking, choose class.
   await page.locator('#newGameButton').click();await page.locator('#heroName').fill('Aren');await page.locator('#beginJourney').click();await page.locator('#cinematicSkip').click();await page.locator('#tutorialStart').click();
   await page.waitForFunction(()=>!titleActive&&activePlay());
@@ -24,14 +24,14 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
   await page.evaluate(()=>teleport(npcs[0].x,npcs[0].y));await page.locator('#interactButton').click();await page.locator('#dialogueChoices button').first().click();await page.locator('#chooseWarrior').click();
   assert.equal(await page.evaluate(()=>player.classId),'warrior');
   await page.locator('#journalButton').click();await page.locator('#memoryJournal45').waitFor({state:'visible'});assert.equal(await page.locator('#memoryJournal45 .codex-card').count(),4);await page.locator('[data-close="journalPanel"]').click();
-  await page.locator('#mapButton').click();assert.ok(await page.locator('#worldMap').isVisible());await page.locator('#closeMap').click();
+  assert.ok(await page.locator('#eclipseJournal50 .codex-card').count()>=2);await page.locator('#mapButton').click();assert.ok(await page.locator('#worldMap').isVisible());await page.locator('#closeMap').click();
   await page.evaluate(()=>{state.quest=9;state.water=8;refreshEvents45(true);teleport(memorySites[0].x,memorySites[0].y)});
   await page.locator('#interactButton').click();await page.locator('#dialogueChoices button').first().click();await page.locator('#dialogueChoices button').first().click();
   assert.equal(await page.evaluate(()=>journey45().memories.letter),'return');
   await page.evaluate(()=>{state.quest=20;state.vault.opened=true;enterInstance('vault');teleport(vaultBossPos.x-80,vaultBossPos.y);bossPattern(enemies.find(e=>e.type==='vaultKeeper'));renderGame()});
   await page.waitForTimeout(160);assert.equal(await page.evaluate(()=>darkwoodRenderError),'');assert.ok(await page.locator('#bossHud').isVisible());
   if(process.env.DARKWOOD_BROWSER_SCREENSHOTS)await page.screenshot({path:path.join(process.env.DARKWOOD_BROWSER_SCREENSHOTS,'boss-'+size.width+'.png')});
-  await page.evaluate(()=>{leaveInstance();teleport(1800,1396);worldTime=12;weather='clear';clearAscCombat45();renderGame()});
+  await page.evaluate(()=>{leaveInstance();journey45().memories.echo='release';revealEclipse50();enterInstance('eclipse');startEclipse50();renderGame()});await page.waitForTimeout(100);assert.ok(await page.locator('#eclipseHud50').isVisible());await page.evaluate(()=>{leaveInstance();teleport(1800,1396);worldTime=12;weather='clear';clearAscCombat45();renderGame()});
   await page.waitForTimeout(100);if(process.env.DARKWOOD_BROWSER_SCREENSHOTS)await page.screenshot({path:path.join(process.env.DARKWOOD_BROWSER_SCREENSHOTS,'game-'+size.width+'.png')});
   // Real DOM viewport and control visibility, no clipped buttons.
   const layout=await page.evaluate(()=>{const ids=['attackButton','joystick','questBox','pauseButton','mapButton'];return ids.map(id=>{const q=document.getElementById(id).getBoundingClientRect();return {id,x:q.x,y:q.y,w:q.width,h:q.height,visible:q.width>0&&q.height>0&&q.left>=-2&&q.top>=-2&&q.right<=innerWidth+2&&q.bottom<=innerHeight+2}})});

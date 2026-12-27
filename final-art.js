@@ -94,7 +94,7 @@ function drawRoomCell(r,col,row){
  const t=r.tile,x=r.x+col*t-camera.x,y=r.y+row*t-camera.y;
  if(x<-t||y<-t||x>canvas.clientWidth+t||y>canvas.clientHeight+t)return;
  if(roomWall(r,col,row)){rect(ctx,"#242b2c",x,y,t+1,t+1);rect(ctx,"#676f67",x+2,y+2,t-4,t-4);rect(ctx,"#8a8d7e",x+2,y+2,t-4,3);rect(ctx,"#434d49",x+2,y+t-7,t-4,4);for(let i=0;i<3;i++){rect(ctx,"#4b5752",x+3,y+11+i*9,t-6,1);rect(ctx,"#7c8176",x+9+(i%2)*11,y+4+i*9,2,7)}}
- else{ctx.drawImage(interiorFloorArt(r),Math.round(x),Math.round(y),t+1,t+1);if(!r.gate&&col>4&&col<9&&row>2&&row<7){rect(ctx,"#794d4855",x,y,t+1,t+1);rect(ctx,"#ad92696b",x+2,y+2,2,t-4)}}
+ else{ctx.drawImage(interiorFloorArt(r),Math.round(x),Math.round(y),t+1,t+1);if(!r.gate&&!r.ritual&&col>4&&col<9&&row>2&&row<7){rect(ctx,"#794d4855",x,y,t+1,t+1);rect(ctx,"#ad92696b",x+2,y+2,2,t-4)}}
 }
 function fixture(x,y,type){const xx=x-camera.x,yy=y-camera.y;ctx.save();if(type==="chest"){rect(ctx,"#251d18",xx-17,yy-18,34,28);rect(ctx,"#7d5938",xx-16,yy-16,32,22);rect(ctx,"#b78d53",xx-16,yy-15,32,3);rect(ctx,"#be9561",xx-4,yy-14,8,17);rect(ctx,"#352a22",xx-2,yy-8,4,5)}
  else if(type==="rune"){poly(ctx,"#55536b",[[xx-13,yy],[xx-13,yy-20],[xx,yy-29],[xx+13,yy-20],[xx+13,yy]]);rect(ctx,"#d4b2ed",xx-2,yy-19,4,15);rect(ctx,"#a88cc4",xx-7,yy-13,14,3)}
@@ -105,9 +105,11 @@ function fixture(x,y,type){const xx=x-camera.x,yy=y-camera.y;ctx.save();if(type=
 function renderInterior(){
  const r=instanceRoom();if(!r)return;ctx.fillStyle="#10191c";ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
  ctx.imageSmoothingEnabled=false;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)drawRoomCell(r,x,y);
+ if(r.ritual&&typeof eclipseFloor50==="function")eclipseFloor50(r);
  const fixtures=[];const add=(x,y,fn)=>{if(onScreen(x,y,120))fixtures.push({y,fn})};
  const exit=roomPos(r,r.door.x,r.door.y);add(exit.x,exit.y,()=>fixture(exit.x,exit.y,"door"));
  if(r.gate){for(const v of vaultRunes)add(v.x,v.y,()=>fixture(v.x,v.y,"rune"));add(vaultLore.x,vaultLore.y,()=>fixture(vaultLore.x,vaultLore.y,"rune"));add(vaultChest.x,vaultChest.y,()=>fixture(vaultChest.x,vaultChest.y,"chest"));for(let i=0;i<7;i++){let p=roomPos(r,i%2?23:2,2+i*3);add(p.x,p.y,()=>fixture(p.x,p.y,"lantern"))}}
+ else if(r.ritual&&typeof eclipseFixtures50==="function")eclipseFixtures50(r,add);
  else{for(const [a,b,type]of [[3,4,"table"],[10,4,"table"],[2,2,"lantern"],[11,2,"lantern"],[4,7,"lantern"],[10,7,"lantern"]]){let p=roomPos(r,a,b);add(p.x,p.y,()=>fixture(p.x,p.y,type))}}
  for(const n of interiorNPCs.filter(n=>n.room===state.instance))add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-83,10,"#e9d0a2","center")});
  for(const e of enemies)if(!e.dead&&canSeeEnemy(e))add(e.x,e.y,()=>drawCharacter(e,e.type,true));

@@ -21,11 +21,12 @@ const get=id=>nodes.get(id)||created.find(e=>e.id===id)||null;
 const select=s=>{if(!generic.has(s))generic.set(s,new Element(s));return generic.get(s)}
 const doc={getElementById:get,querySelector:select,querySelectorAll:s=>s.includes('craft')?[...nodes.values()].filter(e=>e.dataset.recipe):[],createElement:tag=>{const el=new Element('',tag);created.push(el);return el},addEventListener(){},readyState:'complete',hidden:false,documentElement:{clientWidth:412,clientHeight:850}};
 const ctx={console:{log:console.log,error:(...a)=>errors.push(a.join(' '))},Math,Date,performance:{now:()=>1000},document:doc,devicePixelRatio:1,innerWidth:412,innerHeight:850,requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},setTimeout(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>true};
-ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js','masterpiece.js','masterpiece-art.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx);
 const atlas=await loadImage('assets/forest-atlas.webp');ctx.atlas=atlas;run('prepareForestAtlas(atlas)');assert.equal(run('atlasTrees.filter(Boolean).length'),4);
 for(const [n,path,alpha,dims] of [['terrain','terrain-atlas',false,[48,48]],['buildings','building-atlas',true,[86,88]],['figures','figure-atlas',true,[46,52]],['hero','hero-atlas',true,[38,48]]]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeFinalAtlas('+JSON.stringify(n)+',tmpAtlas,'+alpha+','+JSON.stringify(dims)+')');assert.equal(run('finalAtlas.'+n+'.filter(Boolean).length'),4)}
 for(const [n,path] of [['bosses','ascension-bosses'],['creatures','ascension-creatures']]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeAscAtlas45('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('ascSprites45.'+n+'.filter(Boolean).length'),6)}
+for(const n of ['npcs','props']){ctx.tmpAtlas=await loadImage('assets/masterpiece-'+n+'.webp');run('decodeAtlas50('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('masterpieceSprites50.'+n+'.filter(Boolean).length'),6)}
 // Spatial collision index agrees with the legacy implementation at sample points.
 assert.equal(run('Array.from({length:180},(_,i)=>{const x=hash(i,3)*5200,y=hash(i,9)*4000;return isBlocked(x,y,15)===blockedOriginal45(x,y,15)}).every(Boolean)'),true);
 const skipScene=()=>{if(!get('cinematicPanel').hidden)get('cinematicSkip').click()};
@@ -98,6 +99,19 @@ run('clearAscCombat45();journey45().resolve=100;player.stamina=100;specialCooldo
 run('saveGame(true);titleScreen();loadGame()');assert.equal(run('journey45().memories.letter'),'return');assert.equal(run('journey45().stats.empowered'),1);assert.equal(run('state.instance'),'vault');
 run('leaveInstance();worldDay++;refreshEvents45()');assert.equal(run('journey45().events.day'),run('worldDay'));assert.equal(run('journey45().events.items.length'),3);
 run('renderGame()');
+// V50: concealed entry, checkpoint persistence, all waves, rewards and replay.
+run('enterInstance("eclipse")');assert.equal(run('state.instance'),null);
+run('revealEclipse50();enterInstance("eclipse");renderGame()');assert.equal(run('state.instance'),'eclipse');
+run('startEclipse50();renderGame()');assert.equal(run('enemies.filter(e=>e.trial50&&!e.dead).length'),3);
+run('for(const e of [...enemies])if(e.trial50)damageEnemy(e,99999)');assert.equal(run('master50().trial.round'),1);
+run('saveGame(true);titleScreen();loadGame();renderGame()');assert.equal(run('state.instance'),'eclipse');assert.equal(run('master50().trial.round'),1);assert.equal(run('master50().trial.active'),false);
+run('startEclipse50();for(const e of [...enemies])if(e.trial50)damageEnemy(e,99999);startEclipse50();for(const e of [...enemies])if(e.trial50)damageEnemy(e,99999)');assert.equal(run('master50().trial.round'),3);assert.equal(run('state.quest'),20);
+run('claimEclipse50()');assert.equal(run('gearOwned("eclipseBlade")&&gearOwned("eclipseSeal")'),true);let rewardGold50=run('state.gold');run('claimEclipse50()');assert.equal(run('state.gold'),rewardGold50);assert.equal(run('master50().trial.clears'),1);
+run('replayEclipse50();startEclipse50();leaveInstance()');assert.equal(run('master50().trial.active'),false);assert.equal(run('enemies.some(e=>e.trial50)'),false);
+run('enterInstance("eclipse");player.stamina=100;player.dodgeCooldown=0;player.dirX=1;player.dirY=0;dodge();const oldX50=player.x;for(let i=0;i<16;i++)updateGame(.016)');assert.equal(run('player.x>oldX50+30'),true);
+run('player.stamina=100;player.attackCooldown=.15;attack()');assert.equal(run('input50.buffer>0'),true);run('for(let i=0;i<16;i++)updateGame(.016)');assert.equal(run('master50().stats.attacks>0'),true);
+run('leaveInstance();openJournal();closeModal("journalPanel");renderGame()');
+console.log('PASS V50: 12 original sprites, secret gating, 3 challenge rounds, checkpoint reload, one-time rewards, replay, directional dodge and buffered attacks.');
 console.log('Errors:',errors);assert.equal(errors.length,0);
 if(process.env.DARKWOOD_SCREENSHOT)fs.writeFileSync(process.env.DARKWOOD_SCREENSHOT,get('gameCanvas').native.toBuffer('image/png'));
 console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load, V45 atlas, collision index, memory decisions, encounter renewal, tracking, tactical hazards and class resolve.');

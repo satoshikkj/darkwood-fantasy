@@ -69,4 +69,4 @@ renderGame=function(){if(titleActive&&opened("titlePanel"))return;if(settings.mo
 // Keep the original game responsive on mobile while avoiding oversized backing canvases.
 const baseRatio45=window.rebirthPixelRatio;
 window.rebirthPixelRatio=max=>settings.quality==="auto"?Math.min(window.devicePixelRatio||1,window.innerWidth<=600?1.25:1.65):baseRatio45(max);
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// Boot is deferred to masterpiece-art.js so V50 is initialized first.
