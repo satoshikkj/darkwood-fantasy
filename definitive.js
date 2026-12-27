@@ -350,4 +350,4 @@ bindRebirthUI=function(){
  let gearBtn=document.createElement("button");gearBtn.className="secondary-button";gearBtn.textContent="Abrir arsenal avançado";gearBtn.onclick=()=>{toggleInventory();renderArmory();openModal("armoryPanel")};$("inventoryEquipment").append(gearBtn);
  let supplies=document.createElement("p");supplies.id="finalSupplies";supplies.className="story-block";document.querySelector(".inventory-content").append(supplies);applyAccessibility();
 };
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bootRebirth,{once:true});else bootRebirth();
+// Boot after Ascension modules have loaded.

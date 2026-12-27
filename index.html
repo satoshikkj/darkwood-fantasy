@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b100e">
-<title>DARKWOOD FANTASY — As Crônicas do Véu</title>
-<link rel="stylesheet" href="style.css?v=35">
+<title>DARKWOOD FANTASY — Ascension Edition</title>
+<link rel="stylesheet" href="style.css?v=45">
 </head>
 <body>
 <main id="game" class="game-shell">
@@ -77,7 +77,7 @@
     <div class="quest-icon">✧</div>
     <div class="quest-copy">
       <p class="eyebrow quest-eyebrow"><span id="chapterNameHud">CAPÍTULO I</span><span id="questStageLabel">1 / 21</span></p>
-      <p id="questText">Explore a floresta e descubra o que aconteceu.</p><p id="questCompass" class="quest-compass"></p>
+      <p id="questText">Explore a floresta e descubra o que aconteceu.</p><p id="questCompass" class="quest-compass"></p><small id="trackedObjective45" class="tracked-objective" hidden></small>
     </div>
   </section>
 
@@ -301,7 +301,7 @@
 </div>
 <div class="location-ribbon" id="locationRibbon"><strong id="locationName">Clareira do Despertar</strong><small id="locationSubtitle">A floresta esconde algo antigo.</small></div>
 <div id="companionHud" class="companion-hud" hidden><strong id="companionName">Lia</strong><div class="meter"><i id="companionLife"></i></div><small id="companionMode">Seguir</small></div>
-<div class="boss-hud" id="bossHud" hidden><strong id="bossName">GUARDIÃO DO VÉU</strong><div><i id="bossBar"></i></div></div>
+<div class="boss-hud" id="bossHud" hidden><strong id="bossName">GUARDIÃO DO VÉU</strong><div><i id="bossBar"></i></div><small id="bossAttack45"></small></div><div class="resolve-hud" id="resolveHud45" hidden><span id="resolveLabel45">0% · RESOLUÇÃO</span><div class="meter"><i id="resolveBar45"></i></div></div>
 <section id="titlePanel" class="rebirth-title modal-layer" hidden>
   <canvas id="titleArt" aria-hidden="true"></canvas>
   <div class="title-content">
@@ -311,7 +311,7 @@
     <p class="title-sub">As Crônicas do Véu</p>
     <div id="saveSlots" class="save-slots" role="group" aria-label="Espaços de salvamento"></div>
     <div class="title-actions"><button id="newGameButton" class="primary-button">Nova jornada <span>→</span></button><button id="continueGameButton" class="secondary-button">Continuar jornada</button><button id="titleSettingsButton" class="secondary-button">Configurações</button></div>
-    <small class="title-version">FINAL EDITION · V35</small>
+    <small class="title-version">ASCENSION EDITION · V45</small>
   </div>
 </section>
 <section id="journalPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
@@ -319,7 +319,7 @@
   <div id="journalStory" class="story-block"></div><div id="talentStats" class="story-block"></div>
   <h3>Talentos</h3><div class="rebirth-grid" id="talentGrid"></div>
   <div id="campaignProgress" class="campaign-progress"></div>
-  <h3>Jornadas opcionais</h3><div id="sideJourney" class="gear-list"></div><h3>Registro de exploração</h3><div id="discoveryList" class="story-block"></div>
+  <h3>Jornadas opcionais</h3><div id="sideJourney" class="gear-list"></div><h3>Memórias perdidas</h3><p id="journeyStats45" class="story-block"></p><div id="memoryJournal45" class="gear-list"></div><h3>Encontros de estrada</h3><div id="eventJournal45" class="gear-list"></div><h3>Decisões e consequências</h3><div id="decisionJournal45" class="gear-list"></div><h3>Registro de exploração</h3><div id="discoveryList" class="story-block"></div>
 </div></section>
 <section id="buildPanel" class="modal-layer" hidden><div class="modal-card rebirth-window">
   <div class="modal-heading"><div><p class="eyebrow">ABRIGO E SOBREVIVÊNCIA</p><h2>Construção</h2></div><button class="icon-button" data-close="buildPanel" aria-label="Fechar construção">×</button></div>
@@ -335,7 +335,7 @@
   <label class="settings-row">Mini mapa <input type="checkbox" id="minimapEnabled" checked></label>
   <label class="settings-row">Controles canhotos <input type="checkbox" id="leftHandedEnabled"></label>
   <label class="settings-row">Vibração/tremor de câmera <input type="checkbox" id="shakeEnabled" checked></label>
-  <p class="keyboard-guide">WASD / setas — andar · Shift — correr · Espaço/J — atacar · K — esquivar · E — interagir · Q — habilidade · R — defesa · N — enciclopédia · I — inventário · M — mapa · L — diário · C — construção · T — beber · Esc — pausa.</p>
+  <label class="settings-row">Assistência de mira <input type="checkbox" id="aimAssist45" checked></label><label class="settings-row">Sons de passos <input type="checkbox" id="footsteps45" checked></label><label class="settings-row">Movimento visual reduzido <input type="checkbox" id="motion45"></label><label class="settings-row">Texto ampliado <input type="checkbox" id="text45"></label><p class="keyboard-guide">WASD / setas — andar · Shift — correr · Espaço/J — atacar · K — esquivar · E — interagir · Q — habilidade · R — defesa · N — enciclopédia · I — inventário · M — mapa · L — diário · C — construção · T — beber · Esc — pausa.</p>
 </div></section>
 <section id="characterPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
   <div class="modal-heading"><div><p class="eyebrow">NOVA JORNADA</p><h2>Quem é você?</h2></div><button id="characterCancel" class="icon-button" aria-label="Cancelar">×</button></div>
@@ -366,7 +366,7 @@
  <button id="fishCast" class="primary-button">Lançar linha</button><button id="fishReel" class="secondary-button" disabled>Recolher</button>
 </div></section>
 <section id="tutorialPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
- <div class="modal-heading"><div><p class="eyebrow">GUIA RÁPIDO</p><h2>Sobreviver em Darkwood</h2></div><button class="icon-button" data-close="tutorialPanel" aria-label="Fechar guia">×</button></div><div class="tutorial-list"><p><strong>Explorar</strong> · Siga a bússola da missão. Use mapa e marcos de viagem.</p><p><strong>Combate</strong> · Ataque por direção, esquive de círculos no chão e defenda no instante certo.</p><p><strong>Sobrevivência</strong> · Colete recursos, beba, coma, construa fogueiras e descanse em hospedarias.</p><p><strong>Progressão</strong> · Abra o diário para talentos, o arsenal para equipamentos e o bestiário para relíquias.</p><p><strong>Companheiros</strong> · Conquiste a confiança de Lia e convide-a a acompanhar sua jornada.</p></div>
+ <div class="modal-heading"><div><p class="eyebrow">GUIA RÁPIDO</p><h2>Sobreviver em Darkwood</h2></div><button class="icon-button" data-close="tutorialPanel" aria-label="Fechar guia">×</button></div><div class="tutorial-list"><p><strong>Explorar</strong> · Siga a bússola da missão. Use mapa e marcos de viagem.</p><p><strong>Combate</strong> · Ataque por direção, esquive de círculos no chão e defenda no instante certo. Ataques, esquivas e aparos carregam Resolução; com 100%, a próxima habilidade especial libera uma técnica de classe.</p><p><strong>Sobrevivência</strong> · Colete recursos, beba, coma, construa fogueiras e descanse em hospedarias.</p><p><strong>Progressão</strong> · Abra o diário para talentos, o arsenal para equipamentos e o bestiário para relíquias.</p><p><strong>Companheiros</strong> · Conquiste a confiança de Lia e convide-a a acompanhar sua jornada.</p></div>
  <button id="tutorialStart" class="primary-button">Entendi</button></div></section>
 <div id="miniMapShell" class="minimap-shell"><canvas id="miniMapCanvas" width="120" height="120" aria-label="Mini mapa"></canvas><small id="miniMapZone">CLAREIRA</small></div>
 <section id="travelPanel" class="modal-layer" hidden><div class="modal-card chronicles-window">
@@ -378,13 +378,15 @@
 <div id="v5Hud" class="compatibility-anchor" aria-hidden="true"></div>
 
 </main>
-<script src="game.js?v=35" defer></script>
-<script src="art.js?v=35" defer></script>
-<script src="rebirth.js?v=35" defer></script>
-<script src="cinematic-art.js?v=35" defer></script>
-<script src="chronicles.js?v=35" defer></script>
-<script src="final-art.js?v=35" defer></script>
-<script src="definitive.js?v=35" defer></script>
+<script src="game.js?v=45" defer></script>
+<script src="art.js?v=45" defer></script>
+<script src="rebirth.js?v=45" defer></script>
+<script src="cinematic-art.js?v=45" defer></script>
+<script src="chronicles.js?v=45" defer></script>
+<script src="final-art.js?v=45" defer></script>
+<script src="definitive.js?v=45" defer></script>
+<script src="ascension.js?v=45" defer></script>
+<script src="ascension-art.js?v=45" defer></script>
 </body>
 </html>
 

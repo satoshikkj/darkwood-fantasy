@@ -1659,3 +1659,38 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media(max-width:800px){.minimap-shell{top:185px;right:10px;width:94px;padding:4px}.minimap-shell canvas{width:84px;height:84px}.companion-hud{top:185px;left:10px;width:126px}.rebirth-dock{top:41%;gap:5px}.companion-hud strong{font-size:10px}.minimap-shell small{font-size:8px}.gear-summary{gap:4px}.gear-equipped{padding:8px 5px}.gear-equipped strong{font-size:11px}}
 @media(orientation:landscape) and (max-height:500px){.minimap-shell{top:135px;right:8px;width:73px;padding:3px}.minimap-shell canvas{width:65px;height:65px}.companion-hud{top:140px;left:8px;width:110px;padding:4px}.rebirth-dock{top:45%}.fishing-water{height:76px}.minimap-shell small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.fishing-water span,.fishing-water>i{animation:none}*{scroll-behavior:auto!important}}
+
+/* V45 — Ascension: clearer combat feedback, decision journal and mobile layout. */
+.resolve-hud{position:absolute;z-index:13;top:155px;left:max(14px,env(safe-area-inset-left));width:154px;padding:6px 8px;border:1px solid #9c88625e;border-radius:5px;background:#14201be8;pointer-events:none}
+.resolve-hud span{display:block;font-size:9px;font-weight:700;letter-spacing:.5px;color:#c8c1a4;margin-bottom:4px}
+.resolve-hud .meter{height:5px}
+#resolveBar45{display:block;width:0;height:100%;background:linear-gradient(90deg,#8e6b44,#e5c284)}
+.resolve-hud.ready{border-color:#e5c284;box-shadow:0 0 14px #d9b67252}
+.resolve-hud.ready span{color:#f8dc9e}
+#bossAttack45{display:block;color:#f0c0a3;font-size:11px;min-height:13px;margin-top:5px;white-space:normal;text-align:center}
+.boss-hud{max-width:min(400px,73vw);padding:9px 13px;box-shadow:0 3px 16px #0008}
+.tracked-objective{display:block;color:#c2d3a0;font-size:10px;margin-top:4px}
+.tracked-objective:not([hidden])::before{content:"Rastreando: ";font-weight:600;color:#a8bc8e}
+#memoryJournal45 .codex-card,#eventJournal45 .codex-card,#decisionJournal45 .codex-card{padding:11px;display:grid;gap:5px;border-left:2px solid #a99667}
+#memoryJournal45 .codex-card button,#eventJournal45 .codex-card button{min-height:37px;justify-self:start;padding:7px 12px;font-size:12px}
+#decisionJournal45 .codex-card small{font-size:12px;line-height:1.55}
+.dialogue-choices .secondary-button{line-height:1.35;padding:11px 13px;text-align:left}
+#dialogueText{white-space:pre-line;line-height:1.55}
+.large-text #dialogueText,.large-text .story-block,.large-text .tutorial-list p,.large-text .codex-card small{font-size:15px;line-height:1.6}
+.large-text .quest-card #questText{font-size:13px}
+.motion-reduced *, .motion-reduced *::before,.motion-reduced *::after{animation:none!important;transition:none!important}
+.low-quality .status-card,.low-quality .modal-card,.low-quality .action-button,.low-quality .quest-card{backdrop-filter:none!important}
+@media(max-width:800px){
+ .resolve-hud{top:159px;left:10px;width:126px;padding:5px 6px}
+ .resolve-hud span{font-size:8px;letter-spacing:0}
+ .companion-hud{top:195px}
+ .minimap-shell{top:195px}
+ .boss-hud{top:192px;max-width:74vw}
+ .boss-hud strong{font-size:11px}
+ #bossAttack45{font-size:10px}
+ .dialogue-choices .secondary-button{min-height:44px}
+ .joystick{width:88px;height:88px}
+}
+@media(max-width:390px){.resolve-hud{top:152px}.boss-hud{top:191px}.companion-hud,.minimap-shell{top:185px}.action-controls{width:calc(100% - 108px)}.action-button small{font-size:7px}}
+@media(orientation:landscape) and (max-height:500px){.resolve-hud{top:122px;width:120px;left:8px}.companion-hud{top:153px}.boss-hud{top:78px}.minimap-shell{top:136px}.joystick{width:84px;height:84px}}
+@media(max-width:800px){#game:has(#bossHud:not([hidden])) #companionHud{display:none}}

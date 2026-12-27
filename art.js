@@ -112,7 +112,7 @@ function renderWorldArt(){
   for(const [a,k]of [[woods,"wood"],[stones,"stone"],[mushrooms,"mushroom"]])for(const item of a){if(item.collected)continue;add(item.x,item.y,()=>{drawPixel(resourceSprite(k==="mushroom"&&item.strange?"strange":k),item.x-camera.x,item.y-camera.y,1.5);if(k==="mushroom"&&item.strange){ctx.globalAlpha=.45+.2*Math.sin(performance.now()*.004);rect(ctx,"#ce9de8",item.x-camera.x+9,item.y-camera.y-17,2,2);ctx.globalAlpha=1}})}
   for(const [x,y,v]of [[1800,1340,0],[835,800,1],[980,800,2],[912,745,1]])add(x,y,()=>drawPixel(houseSprite(v),x-camera.x,y-camera.y,1.8));
   for(const [x,y,type]of [[2570,700,"ruin"],[3020,2060,"cave"]])add(x,y,()=>drawPixel(landmarkSprite(type),x-camera.x,y-camera.y,2));
-  for(const n of npcs)if(!(n.id==="lia"&&state?.companion))add(n.x,n.y,()=>{drawCharacter({...n,dirX:0,dirY:1},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-84,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-94,4,4)});
+  for(const n of npcs)if(!(n.id==="lia"&&state?.companion))add(n.x,n.y,()=>{drawCharacter({...n,dirX:n.dirX||0,dirY:n.dirY||1,moving:n.moving},n.kind);drawText(n.name.split(",")[0],n.x-camera.x,n.y-camera.y-84,10,"#f2dfab","center");rect(ctx,"#e9be77",n.x-camera.x-2,n.y-camera.y-94,4,4)});
   for(const b of state.structures)add(b.x,b.y,()=>drawStructure(b));
   if(typeof drawChronicleProps==="function")drawChronicleProps(add);
  }else{add(3280,530,()=>drawPixel(landmarkSprite("portal"),3280-camera.x,530-camera.y,1.6));for(let i=0;i<10;i++){let a=i*Math.PI*.2,x=3280+Math.cos(a)*205,y=350+Math.sin(a)*205;add(x,y,()=>drawPixel(rockSprite(i%3,"cave"),x-camera.x,y-camera.y,2.4))}}

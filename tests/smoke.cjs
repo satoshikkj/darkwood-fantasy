@@ -21,10 +21,13 @@ const get=id=>nodes.get(id)||created.find(e=>e.id===id)||null;
 const select=s=>{if(!generic.has(s))generic.set(s,new Element(s));return generic.get(s)}
 const doc={getElementById:get,querySelector:select,querySelectorAll:s=>s.includes('craft')?[...nodes.values()].filter(e=>e.dataset.recipe):[],createElement:tag=>{const el=new Element('',tag);created.push(el);return el},addEventListener(){},readyState:'complete',hidden:false,documentElement:{clientWidth:412,clientHeight:850}};
 const ctx={console:{log:console.log,error:(...a)=>errors.push(a.join(' '))},Math,Date,performance:{now:()=>1000},document:doc,devicePixelRatio:1,innerWidth:412,innerHeight:850,requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},setTimeout(){},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>true};
-ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+ctx.window=ctx;vm.createContext(ctx);for(let file of ['game.js','art.js','rebirth.js','cinematic-art.js','chronicles.js','final-art.js','definitive.js','ascension.js','ascension-art.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx);
 const atlas=await loadImage('assets/forest-atlas.webp');ctx.atlas=atlas;run('prepareForestAtlas(atlas)');assert.equal(run('atlasTrees.filter(Boolean).length'),4);
 for(const [n,path,alpha,dims] of [['terrain','terrain-atlas',false,[48,48]],['buildings','building-atlas',true,[86,88]],['figures','figure-atlas',true,[46,52]],['hero','hero-atlas',true,[38,48]]]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeFinalAtlas('+JSON.stringify(n)+',tmpAtlas,'+alpha+','+JSON.stringify(dims)+')');assert.equal(run('finalAtlas.'+n+'.filter(Boolean).length'),4)}
+for(const [n,path] of [['bosses','ascension-bosses'],['creatures','ascension-creatures']]){ctx.tmpAtlas=await loadImage('assets/'+path+'.webp');run('decodeAscAtlas45('+JSON.stringify(n)+',tmpAtlas)');assert.equal(run('ascSprites45.'+n+'.filter(Boolean).length'),6)}
+// Spatial collision index agrees with the legacy implementation at sample points.
+assert.equal(run('Array.from({length:180},(_,i)=>{const x=hash(i,3)*5200,y=hash(i,9)*4000;return isBlocked(x,y,15)===blockedOriginal45(x,y,15)}).every(Boolean)'),true);
 const skipScene=()=>{if(!get('cinematicPanel').hidden)get('cinematicSkip').click()};
 assert.equal(run('titleActive'),true);
 get('newGameButton').click();assert.equal(get('characterPanel').hidden,false);get('heroName').value='Aren';get('heroOrigin').value='hunter';get('beginJourney').click();get('cinematicSkip').click();get('tutorialStart').click();assert.equal(run('titleActive'),false);assert.equal(run('state.hero'),'Aren');
@@ -79,8 +82,24 @@ run('teleport(vaultBossPos.x-60,vaultBossPos.y);for(let i=0;i<30;i++)updateGame(
 run('damageEnemy(enemies.find(e=>e.type==="vaultKeeper"),9999);claimVault()');assert.equal(run('state.vault.claimed'),true);assert.equal(run('gearOwned("rootfang")'),true);
 run('saveGame(true);titleScreen();loadGame();renderGame()');assert.equal(run('state.instance'),'vault');assert.equal(run('state.vault.opened'),true);assert.equal(run('state.companion.id'),'lia');assert.equal(run('state.gear.weapon'),'woodBow');
 run('leaveInstance();openAdventure();closeModal("adventurePanel");renderGame()');
+// V45: story choices, dynamic encounters, tactical geometry and class resolve.
+run('state.quest=20;state.water=8;refreshEvents45(true);readMemory45(memorySites[0])');assert.equal(get('dialoguePanel').hidden,false);get('dialogueChoices').children[0].click();assert.equal(run('journey45().memories.letter'),'return');get('dialogueChoices').children[0].click();
+run('readMemory45(memorySites[3])');get('dialogueChoices').children[0].click();get('dialogueChoices').children[0].click();assert.equal(run('journey45().stats.memories'),2);
+run('talkEvent45(journey45().events.items[0])');get('dialogueChoices').children[0].click();assert.equal(run('journey45().events.items[0].resolved'),true);assert.equal(run('journey45().stats.events'),1);
+run('openJournal();track45("ledger")');assert.equal(run('objective45().id'),"ledger");run('closeModal("journalPanel");renderGame()');
+assert.equal(run('hazardContains45({shape:"circle",x:0,y:0,r:50},10,0)'),true);
+assert.equal(run('hazardContains45({shape:"ring",x:0,y:0,r:100,inner:30},10,0)'),false);
+assert.equal(run('hazardContains45({shape:"line",x:0,y:0,angle:0,length:100,width:20},50,15)'),true);
+assert.equal(run('hazardContains45({shape:"cone",x:0,y:0,angle:0,r:100,span:.6},-30,0)'),false);
+run('enterInstance("vault");const keeper45=enemies.find(e=>e.type==="vaultKeeper");keeper45.dead=false;keeper45.hp=keeper45.maxHp;state.vault.opened=true;teleport(vaultBossPos.x-80,vaultBossPos.y);bossPattern(keeper45);renderGame()');assert.equal(run('ascCombat45.hazards.length'),4);
+run('clearAscCombat45();keeper45.hp=keeper45.maxHp*.5;bossPattern(keeper45)');assert.equal(run('ascCombat45.hazards.every(h=>h.shape==="line")'),true);
+run('clearAscCombat45();keeper45.hp=keeper45.maxHp*.2;bossPattern(keeper45)');assert.equal(run('ascCombat45.hazards[0].shape'),'cone');
+run('clearAscCombat45();journey45().resolve=100;player.stamina=100;specialCooldown=0;useSpecialAbility()');assert.equal(run('journey45().stats.empowered'),1);assert.equal(run('journey45().resolve'),0);
+run('saveGame(true);titleScreen();loadGame()');assert.equal(run('journey45().memories.letter'),'return');assert.equal(run('journey45().stats.empowered'),1);assert.equal(run('state.instance'),'vault');
+run('leaveInstance();worldDay++;refreshEvents45()');assert.equal(run('journey45().events.day'),run('worldDay'));assert.equal(run('journey45().events.items.length'),3);
+run('renderGame()');
 console.log('Errors:',errors);assert.equal(errors.length,0);
 if(process.env.DARKWOOD_SCREENSHOT)fs.writeFileSync(process.env.DARKWOOD_SCREENSHOT,get('gameCanvas').native.toBuffer('image/png'));
-console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load.');
+console.log('PASS: boot, original Canvas render, 21 story stages across 7 chapters, class, crafting/build, NPC, cave, boss, save/load, map, journal, death/respawn atlas, parry, slots, V17 migration, 210 frames, all four V35 atlases, interior collision, mount, fishing, equipment, enchantment, companion, vault boss, rune puzzle, rewards and interior save/load, V45 atlas, collision index, memory decisions, encounter renewal, tracking, tactical hazards and class resolve.');
 
 })().catch(err=>{console.error(err);process.exit(1)});

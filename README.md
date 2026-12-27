@@ -1,4 +1,4 @@
-# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V35 — Final Edition
+# DARKWOOD FANTASY — AS CRÔNICAS DO VÉU | V45 — Ascension Edition
 
 RPG 2D original de fantasia sombria, exploração, combate e sobrevivência. O jogo é um site estático, sem login obrigatório, engine externa ou servidor pago.
 
@@ -43,6 +43,23 @@ Abra `index.html` em um servidor estático, ou use a publicação do GitHub Page
 
 O viajante encontra a hospedaria e a forja em Cinzabruma; a capela fica ao sul e o cofre próximo ao Jardim dos Sepultados. Os pontos de pesca estão assinalados no mapa. O cofre está disponível após o avanço ao estado 9 da campanha. O menu Ações (G) abre o arsenal e controla Lia e a montaria. A campanha principal continua com 7 capítulos, 21 estados e três finais; o sexto chefe e as jornadas opcionais expandem o conteúdo sem substituir a história anterior.
 
+## Edição V36–V45 — Ascension
+
+| Versão | Implementações |
+|---|---|
+| V36 — Bestiary Art | Dois atlas originais com 12 sprites exclusivos: seis chefes e seis criaturas comuns. |
+| V37 — Boss Mastery | Seis conjuntos de golpes, três fases, círculos, cones, corredores, anéis e cruzes telegrafados. |
+| V38 — Combat Identity | Resolução, técnicas fortalecidas por classe, janela de inimigos expostos após aparo, mira assistida e habilidades das criaturas. |
+| V39 — Lost Memories | Quatro histórias opcionais conectadas à família de Lia, à corrupção do reino e ao passado do Véu. |
+| V40 — Living Roads | Três encontros que se renovam a cada dia, escolhas persistentes e NPCs com destinos por turno. |
+| V41 — Consequences | Relações e reputações afetadas pelas escolhas, diálogo de Lia condicionado às memórias e epílogo adicional. |
+| V42 — Sound & Presentation | Sons contextuais de passos, perigo, aparo e eventos; animações por criatura, sombras e indicadores de ataque. |
+| V43 — Expedition Journal | Rastreamento de memórias e encontros pelo diário, bússola, mapa e registro das decisões. |
+| V44 — Mobile & Accessibility | HUD tático, mira assistida opcional, texto ampliado, movimento reduzido, economia gráfica e índice espacial de colisão. |
+| V45 — Regression | Testes automatizados de lógica e Canvas, preservação da campanha anterior, verificação de migração e roteiro Playwright para 4 viewports. |
+
+As quatro memórias ficam na Clareira, Cinzabruma, Encruzilhada e Capela. Abra o Diário para rastreá-las. A Resolução sobe ao atacar, esquivar e aparar; com 100%, a próxima habilidade especial de cada classe ativa uma técnica fortalecida. O mapa e os diálogos continuam disponíveis após a campanha. O conteúdo é local e não depende de servidor ou serviço pago.
+
 ## Campanha
 
 **O Despertar** → **Os Ecos de Cinzabruma** → **A Floresta dos Esquecidos** → **O Reino Sepultado** → **A Maldição das Três Marcas** → **A Guerra dos Antigos** → **Além do Véu**.
@@ -58,6 +75,8 @@ A primeira parte da campanha permanece compatível com os sistemas V17. As escol
 - `chronicles.js`: extensão da campanha, mapa expandido, decisões, combate, relíquias, slots e enciclopédia.
 - `definitive.js`: equipamentos, interiores, pesca, montaria, companheira, minimapa, missões e acessibilidade.
 - `final-art.js`: atlas e renderização dos interiores, animações e efeitos.
+- `ascension.js`: memórias, decisões, eventos diários, combate tático, otimizações e acessibilidade.
+- `ascension-art.js`: sprites exclusivos, feedback visual, iluminação e renderização adaptativa.
 - `index.html` e `style.css`: interface responsiva.
 - `assets/darkwood-keyart.webp`, `darkwood-portraits.webp`, `forest-atlas.webp`: imagens originais para Darkwood.
 - `assets/forest-theme.mp3`, `assets/veil-battle.mp3`: música instrumental original de exploração e confronto.
@@ -72,6 +91,13 @@ npm test
 python3 -m http.server 8000
 ```
 
-O teste de lógica e Canvas com DOM simulado cobre a inicialização, criação de personagem, arte do atlas, 21 estados da campanha, NPCs, crafting, construção, chefes, facção, desfecho, relíquias, defesa, slots, compatibilidade V17, salvamento, mapa, diário, morte e retorno. O teste adicional cobre os quatro novos atlas, colisão dos interiores, pesca, montaria, equipamento e encantamento, companheira, runas, guardião do cofre e carregamento de um save dentro da masmorra. O teste avança alguns encontros por chamadas diretas para verificar os estados, não representa uma sessão manual completa.
+O teste de lógica e Canvas com DOM simulado cobre a inicialização, criação de personagem, arte do atlas, 21 estados da campanha, NPCs, crafting, construção, chefes, facção, desfecho, relíquias, defesa, slots, compatibilidade V17, salvamento, mapa, diário, morte e retorno. A V45 verifica ainda 12 sprites, equivalência do índice de colisão, escolhas, eventos, geometria dos ataques, técnicas de classe e persistência dos dados novos. O teste adicional cobre os quatro novos atlas, colisão dos interiores, pesca, montaria, equipamento e encantamento, companheira, runas, guardião do cofre e carregamento de um save dentro da masmorra. O teste avança alguns encontros por chamadas diretas para verificar os estados, não representa uma sessão manual completa.
 
-A dificuldade e a experiência visual ainda precisam de playtests manuais, medição em celulares físicos e feedback externo. Os testes simulados não substituem uma sessão completa no navegador. Nenhuma dependência NPM é necessária no navegador; somente os testes usam Canvas nativo via NPM.
+O teste de navegador está disponível separadamente:
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+Use `CHROMIUM_PATH` para um Chromium instalado manualmente. O roteiro usa um servidor estático local, quatro tamanhos de viewport e controla menus reais antes de validar o estado. Não confunda a frequência de quadros de uma execução headless com desempenho de um aparelho físico. A dificuldade e a experiência visual ainda precisam de playtests manuais, medição em celulares físicos e feedback externo. Os testes simulados não substituem uma sessão completa no navegador. Nenhuma dependência NPM é necessária no navegador; somente os testes usam Canvas nativo via NPM.

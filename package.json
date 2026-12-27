@@ -1,12 +1,14 @@
 {
   "name": "darkwood-fantasy",
-  "version": "35.0.0",
+  "version": "45.0.0",
   "private": true,
   "description": "DARKWOOD FANTASY — As Crônicas do Véu",
   "scripts": {
-    "test": "node tests/smoke.cjs"
+    "test": "node tests/smoke.cjs",
+    "test:browser": "node tests/browser.cjs"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "^0.1.80"
+    "@napi-rs/canvas": "^0.1.80",
+    "playwright": "^1.53.0"
   }
 }

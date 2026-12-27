@@ -1,7 +1,7 @@
 // DARKWOOD FANTASY — REBIRTH (V11–V17)
 // Game state, deterministic world, story, combat, survival and persistent progression.
 "use strict";
-const VERSION = 35, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
+const VERSION = 45, SAVE_KEY = "darkwood-fantasy-save-v17", SETTINGS_KEY = "darkwood-settings-v17";
 const initialPlayer = {...player};
 const points = [
   {id:"shelter", name:"Clareira do Despertar", x:1800,y:1350, radius:210, subtitle:"O último refúgio seguro."},
